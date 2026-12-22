@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zte: Superbox için yerel panel</title>
+<meta name="description" content="ZTE MF297D (Turkcell Superbox) modemin sinyalini, bantlarını, kotasını ve geçmişini kendi bilgisayarından izle.">
+<meta property="og:title" content="Superbox için yerel panel">
+<meta property="og:description" content="ZTE MF297D modemin sinyalini, bantlarını, kotasını ve geçmişini kendi bilgisayarından izle.">
+<meta property="og:image" content="https://hasanerman.github.io/zte/img/paylasim.png">
+<meta property="og:url" content="https://hasanerman.github.io/zte/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='4' fill='%23171d28'/%3E%3Cpath d='M5 15v-3M9 15V9M13 15V6' stroke='%2386a8f7' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="bar">
+  <strong>zte</strong>
+  <nav aria-label="Sayfa">
+    <a href="#ekranlar">Ekranlar</a>
+    <a href="#kurulum">Kurulum</a>
+    <a href="#durum">Durum</a>
+    <a href="https://github.com/hasanerman/zte">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>Superbox'ın ne çektiğini gör</h1>
+    <p>ZTE MF297D (Turkcell Superbox) için yerel panel. Sinyali, bantları, kotayı ve pingi canlı gösterir, 7 günlük geçmişini çizer. Kendi bilgisayarında çalışır, veri toplamaz.</p>
+    <p class="act"><a class="btn" href="#kurulum">Kur</a> <a href="https://github.com/hasanerman/zte">Koda bak</a></p>
+    <figure>
+      <video controls muted loop playsinline preload="metadata" poster="img/genel.webp" width="1500" height="938" aria-label="Panelin demo modunda 39 saniyelik gezintisi">
+        <source src="img/demo.mp4" type="video/mp4">
+      </video>
+      <figcaption>Demo modu. Görüntülerdeki bütün değerler örnek, gerçek bir modemden gelmiyor.</figcaption>
+    </figure>
+  </section>
+
+  <section id="ekranlar">
+    <h2>Ekranlar</h2>
+    <article>
+      <div>
+        <h3>Genel</h3>
+        <p>RSRP ve SINR'ın yanında ne anlama geldikleri de yazar. Birleşen bantlar, bağlı olduğun baz istasyonu, ayın kotası ve ping aynı sayfada.</p>
+      </div>
+      <picture>
+        <source srcset="img/genel-koyu.webp" media="(prefers-color-scheme: dark)">
+        <img src="img/genel.webp" width="1600" height="1032" alt="Genel sayfası: sinyal, taşıyıcılar, kota, ping ve zaman çizgisi">
+      </picture>
+    </article>
+    <article>
+      <div>
+        <h3>Yer bul</h3>
+        <p>Modemi gezdirirken uzaktan okunacak kadar büyük rakamlar. İstersen SINR'ı sesle de bildirir. Her noktada 60 saniye ölçer, konumları ve harici anteni karşılaştırır.</p>
+      </div>
+      <img src="img/yer.webp" width="1600" height="1032" loading="lazy" alt="Yer bul sayfası: büyük SINR ve RSRP değerleri, altında konum tablosu">
+    </article>
+    <article>
+      <div>
+        <h3>Hız</h3>
+        <p>Hız testi, hat doluyken gecikmeyi de ölçer. Saat tablosu hangi saatlerde yavaşladığını gösterir.</p>
+      </div>
+      <img src="img/hiz.webp" width="1600" height="1032" loading="lazy" alt="Hız sayfası: indirme, yükleme ve saatlere göre ping tablosu">
+    </article>
+    <article>
+      <div>
+        <h3>Geçmiş</h3>
+        <p>Kopmalar, hücre ve bant değişimleri grafiğin üstünde. Kayıtlar 90 gün saklanır, CSV olarak alınır.</p>
+      </div>
+      <img src="img/gecmis.webp" width="1600" height="1032" loading="lazy" alt="Geçmiş sayfası: RSRP ve SINR grafikleri, olay listesi">
+    </article>
+    <article>
+      <div>
+        <h3>Modem</h3>
+        <p>Şebeke modu, bant seçimi, Wi-Fi ve yeniden başlatma. Önce eski ve yeni değeri gösterir. Bant ya da mod değişince 3 dakikada onaylamazsan eskisine döner.</p>
+        <p class="warn">Bu sayfanın komutları gerçek modemde henüz denenmedi.</p>
+      </div>
+      <img src="img/modem.webp" width="1600" height="1032" loading="lazy" alt="Modem sayfası: şebeke modu, bant seçimi ve Wi-Fi ayarları">
+    </article>
+    <article class="phone">
+      <div>
+        <h3>Telefondan</h3>
+        <p><code>--ag</code> ile başlatırsan aynı ağdaki telefondan şifreyle açılır. SMS ve modem ayarları telefona kapalıdır.</p>
+      </div>
+      <img src="img/telefon.webp" width="780" height="1600" loading="lazy" alt="Panelin telefon görünümü">
+    </article>
+  </section>
+
+  <section id="kurulum">
+    <h2>Kurulum</h2>
+    <p>Tek gereken <a href="https://rustup.rs">Rust</a>. İlk derleme birkaç dakika sürebilir.</p>
+    <pre tabindex="0"><code>git clone https://github.com/hasanerman/zte
+cd zte
+cargo run --release</code></pre>
+    <p>Sonra <code>http://127.0.0.1:8297</code> adresini aç ve modem şifreni oraya yaz.</p>
+    <p>Modemin yoksa örnek veriyle bak:</p>
+    <pre tabindex="0"><code>cargo run --release -- --demo</code></pre>
+    <p class="muted">Ubuntu'da önce: <code>sudo apt install build-essential pkg-config libssl-dev</code></p>
+  </section>
+
+  <section id="durum">
+    <h2>Durum</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Ne</th><th>Sonuç</th></tr></thead>
+      <tbody>
+        <tr><td>Giriş, sinyal, bantlar, kota, ping, kablolu cihazlar</td><td class="good">Gerçek modemde çalıştı</td></tr>
+        <tr><td>Konum ölçümü, telefondan erişim, otomatik hız testi</td><td>Yalnızca demo ve testlerle denendi</td></tr>
+        <tr><td>SMS ve modem ayarları</td><td class="warn">Gerçek modemde denenmedi</td></tr>
+        <tr><td>Windows, Ubuntu</td><td class="good">Derlendi, testleri geçti</td></tr>
+        <tr><td>macOS</td><td class="warn">Denenmedi</td></tr>
+      </tbody>
+    </table></div>
+    <p>Modem şifresi yalnızca program açıkken bellekte durur, diske yazılmaz. Hangi komutun doğrulandığı <a href="https://github.com/hasanerman/zte/blob/main/docs/yetenekler.md">yetenek haritasında</a>.</p>
+  </section>
+</main>
+
+<footer>Kişisel proje. ZTE ya da Turkcell ile bağlantısı yok.</footer>
+</body>
+</html>
