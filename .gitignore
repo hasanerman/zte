@@ -1,0 +1,5 @@
+/target
+*.sqlite3*
+.env
+discovery-report*.json
+*.har
