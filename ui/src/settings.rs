@@ -69,14 +69,14 @@ pub fn SettingsPage() -> impl IntoView {
                     }.into_any(),
                     None => view! {
                         <p>{ui.t("Kapalı. Açmak için programı şöyle başlat:", "Off. To turn it on, start the program with:")}</p>
-                        <p><code>"cargo run --release -- --ag"</code></p>
+                        <p><code>"cargo run --release -- --lan"</code></p>
                     }.into_any(),
                 }}
             </section>
             <section class="panel">
                 <div class="ph"><h2>{move || ui.t("Tanılama raporu", "Diagnostic report")}</h2></div>
                 <p class="muted">{move || ui.t("Sinyal, olaylar ve hız testleri. Hücre, IP, MAC ve cihaz adları çıkarılır.", "Signal, events and speed tests. Cell, IP, MAC and device names are left out.")}</p>
-                <div class="line"><a class="btn plain" href="/api/report" download="superbox-rapor.json">{move || ui.t("Raporu indir", "Download report")}</a></div>
+                <div class="line"><a class="btn plain" href="/api/report" download="superbox-report.json">{move || ui.t("Raporu indir", "Download report")}</a></div>
             </section>
         </main>
     }

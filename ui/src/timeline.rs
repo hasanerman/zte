@@ -118,7 +118,7 @@ pub fn Timeline(#[prop(optional)] export: bool) -> impl IntoView {
             <div class="ph">
                 <h2>{move || ui.t("Zaman çizgisi", "Timeline")}</h2>
                 <Show when=move || export>
-                    <a href=move || format!("/api/history.csv?minutes={}", minutes.get()) download="sinyal.csv">
+                    <a href=move || format!("/api/history.csv?minutes={}", minutes.get()) download="signal.csv">
                         {move || ui.t("CSV indir", "Download CSV")}
                     </a>
                 </Show>

@@ -28,7 +28,7 @@ const SCRIPT: &str = include_str!(concat!(env!("OUT_DIR"), "/ui/ui.js"));
 const WASM: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/ui/ui_bg.wasm"));
 const POLICY: &str = "default-src 'self'; img-src 'self' data:; script-src 'self' 'wasm-unsafe-eval'; \
     style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'";
-// ağda açık gitmesin, sadece bu bilgisayardan
+// this computer only, the lan side is not encrypted
 const OWNER_ONLY: &[&str] = &[
     "/api/login",
     "/api/change",
@@ -173,7 +173,7 @@ async fn csv(State(app): State<App>, Query(span): Query<Span>) -> Result<impl In
     let body = blocking(app, move |store| store.csv(now(), span.minutes())).await?;
     let headers = [
         (header::CONTENT_TYPE, "text/csv; charset=utf-8"),
-        (header::CONTENT_DISPOSITION, "attachment; filename=\"sinyal.csv\""),
+        (header::CONTENT_DISPOSITION, "attachment; filename=\"signal.csv\""),
     ];
     Ok((headers, body))
 }
@@ -326,7 +326,7 @@ async fn diagnostics(State(app): State<App>) -> Result<impl IntoResponse, Failur
         (header::CONTENT_TYPE, "application/json"),
         (
             header::CONTENT_DISPOSITION,
-            "attachment; filename=\"superbox-rapor.json\"",
+            "attachment; filename=\"superbox-report.json\"",
         ),
     ];
     Ok((headers, body))
