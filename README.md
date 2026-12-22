@@ -2,48 +2,48 @@
 
 # zte
 
-**ZTE MF297D (Turkcell Superbox) için yerel panel**
+**A local panel for the ZTE MF297D (Turkcell Superbox)**
 
-Sinyal, bantlar, kota, ping ve geçmiş. Kendi bilgisayarında çalışır, veri toplamaz.
-Sunucusu da arayüzü de Rust.
+Signal, bands, quota, ping and history. Runs on your own computer, collects nothing.
+Server and UI are both written in Rust.
 
-[Site](https://hasanerman.github.io/zte/) · [Kurulum](#kurulum) · [Seçenekler](#seçenekler) · [Yetenek haritası](docs/yetenekler.md)
+[Website](https://hasanerman.github.io/zte/) · [Install](#install) · [Options](#options) · [Capability map](docs/capabilities.md)
 
-<img src="docs/img/demo.gif" width="1000" alt="Panelin demo modunda gezinti: sinyal, hız testi, geçmiş, bant değiştirip geri alma, koyu tema">
+<img src="docs/img/demo.gif" width="1000" alt="A tour of the panel in demo mode: signal, speed test, history, changing bands and reverting, dark theme">
 
-<sub>Demo modu, bütün değerler örnek.</sub>
+<sub>Demo mode, every value is made up.</sub>
 
 </div>
 
-## ne yapar
+## what it does
 
-| sayfa | içinde ne var |
+| page | what is in it |
 |---|---|
-| **Genel** | RSRP, SINR, birleşen bantlar, baz istasyonu, kota, ping |
-| **Yer bul** | uzaktan okunan büyük değerler, sesli bildirim, 60 saniyelik konum ölçümü, harici anten karşılaştırması |
-| **Hız** | elle ya da otomatik hız testi, hat doluyken gecikme, saatlere göre ping, kayıp ve SINR |
-| **Geçmiş** | 7 güne kadar grafik, kopma, hücre ve bant olayları, CSV |
-| **Cihazlar** | bağlı cihazlar, isim verme |
-| **SMS** | gelen mesajlar, yalnızca okur |
-| **Modem** | şebeke modu, bant seçimi, Wi-Fi, yeniden başlatma |
-| **Ayarlar** | kota, bildirimler, tanılama raporu |
+| **Overview** | RSRP, SINR, combined bands, cell, quota, ping |
+| **Find spot** | big values you can read from across the room, sound, 60 second spot measurements, external antenna comparison |
+| **Speed** | manual or automatic speed test, latency under load, ping, loss and SINR by hour |
+| **History** | charts up to 7 days, drops, cell and band changes, CSV |
+| **Devices** | connected devices, give them names |
+| **SMS** | received messages, read only |
+| **Router** | network mode, band selection, Wi-Fi, restart |
+| **Settings** | quota, notifications, diagnostic report |
 
-Türkçe ve İngilizce, açık ve koyu tema, telefona uyumlu.
+English and Turkish, light and dark theme, works on phones.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/yer.webp" alt="Yer bul sayfası"></td>
-<td width="50%"><img src="docs/img/hiz.webp" alt="Hız sayfası"></td>
+<td width="50%"><img src="docs/img/spot.webp" alt="Find spot page"></td>
+<td width="50%"><img src="docs/img/speed.webp" alt="Speed page"></td>
 </tr>
 <tr>
-<td><img src="docs/img/genel-koyu.webp" alt="Genel sayfası, koyu tema"></td>
-<td><img src="docs/img/modem.webp" alt="Modem sayfası"></td>
+<td><img src="docs/img/overview-dark.webp" alt="Overview page, dark theme"></td>
+<td><img src="docs/img/router.webp" alt="Router page"></td>
 </tr>
 </table>
 
-## kurulum
+## install
 
-[Rust](https://rustup.rs) gerekli, doğru sürümü kendisi indirir.
+You need [Rust](https://rustup.rs), it downloads the right version by itself.
 
 ```
 git clone https://github.com/hasanerman/zte
@@ -51,97 +51,97 @@ cd zte
 cargo run --release
 ```
 
-Sonra http://127.0.0.1:8297 adresini aç ve modem şifresini sayfaya yaz. İlk derleme birkaç dakika sürebilir.
+Then open http://127.0.0.1:8297 and type your router password on the page. The first build can take a few minutes.
 
-Ubuntu'da önce:
+On Ubuntu, first:
 
 ```
 sudo apt install build-essential pkg-config libssl-dev
 ```
 
-Modem olmadan, örnek veriyle:
+Without a router, with sample data:
 
 ```
 cargo run --release -- --demo
 ```
 
-## seçenekler
+## options
 
-Hepsi `--` işaretinden sonra yazılır, örnek: `cargo run --release -- --kota 500`
+They all go after `--`, for example: `cargo run --release -- --quota 500`
 
-| seçenek | ne yapar |
+| option | what it does |
 |---|---|
-| `--demo` | modem olmadan, örnek veriyle açar |
-| `--host 192.168.1.1` | modem adresi |
-| `--port 8297` | panelin portu |
-| `--kota 1000` | aylık kota, GB, Ayarlar sayfasından da değişir |
-| `--ag` | aynı ağdaki telefondan da açılır, ilk seferde şifre belirletir |
-| `--ag-sifresi` | telefon şifresini değiştirir |
-| `--ping 1.1.1.1:443` | ping hedefi |
-| `--ping-yok` | ping ölçmez |
-| `--veri zte.sqlite3` | geçmiş dosyası |
-| `--yeni-sertifika` | modem sertifikası değiştiyse |
+| `--demo` | opens with sample data, no router needed |
+| `--host 192.168.1.1` | router address |
+| `--port 8297` | port of the panel |
+| `--quota 1000` | monthly quota in GB, can also be changed on the Settings page |
+| `--lan` | also opens it to phones on the same network, asks you to set a password the first time |
+| `--lan-password` | changes the phone password |
+| `--ping 1.1.1.1:443` | ping target |
+| `--no-ping` | does not measure ping |
+| `--data zte.sqlite3` | history file |
+| `--new-certificate` | if the router certificate changed |
 
-## modem ayarları
+## router settings
 
 > [!WARNING]
-> Modem sayfasındaki komutlar **gerçek modemde henüz denenmedi**. İlk denemeyi modemin yanındayken yap.
+> The commands on the Router page have **not been tried on a real router yet**. Be next to the router the first time.
 
-Bu sayfa dışında hiçbir şey modemde ayar değiştirmez.
+Nothing outside that page changes a router setting.
 
-- Her değişiklikte eski ve yeni değer gösterilir, onay istenir.
-- 3 dakika içinde "Kalsın" demezsen ya da internet 90 saniye geri gelmezse eski ayar geri yazılır.
-- Wi-Fi ayarını kabloyla bağlıyken değiştir. Bilgisayar ağdan düşerse geri alma da modeme ulaşamaz.
-- Operatörün kapattığı bant açılmaz. IMEI, yazılım ve hücre kilidiyle ilgili bir şey yok.
+- Every change shows the old and new value and asks first.
+- If you do not press "Keep" within 3 minutes, or the internet is gone for 90 seconds, the old setting is written back.
+- Change Wi-Fi settings over a cable. If the computer drops off the network, the revert cannot reach the router either.
+- Bands your operator closed stay closed. There is nothing for IMEI, firmware or cell lock.
 
-## gizlilik
+## privacy
 
-- Panel yalnızca bu bilgisayardan açılır. `--ag` verirsen ev ağından şifreyle de açılır, bu bağlantı şifrelenmez.
-- Modem şifresi, SMS ve modem ayarları telefondan açılmaz.
-- Modem şifresi yalnızca program açıkken bellekte durur. Yanlışsa tekrar denenmez.
-- Geçmiş `zte.sqlite3` dosyasında 90 gün saklanır. İçinde cihaz adları ve MAC adresleri var, paylaşma.
-- Dışarıya yalnızca ping (`1.1.1.1`) ve başlatırsan hız testi (`speed.cloudflare.com`) gider. Bir test en çok yaklaşık 260 MB harcar, otomatik test kapalı gelir.
+- The panel only opens on this computer. With `--lan` it also opens on your home network with a password, and that connection is not encrypted.
+- The router password, SMS and router settings are not available from a phone.
+- The router password stays in memory while the program runs. If it is wrong, it is not tried again.
+- History is kept for 90 days in `zte.sqlite3`. It holds device names and MAC addresses, so do not share it.
+- Only ping (`1.1.1.1`) and the speed test (`speed.cloudflare.com`), if you start one, go out to the internet. A test uses about 260 MB at most, and the automatic test is off by default.
 
-## bilmen gerekenler
+## good to know
 
-- Modem aynı anda tek oturum tutuyor olabilir. Kendi arayüzüne girersen panel geri çekilir ve en geç 5 dakika sonra yeniden bağlanır.
-- Ping, hedefe TCP bağlantı süresidir. ICMP ping'den biraz farklı çıkabilir.
-- `--ag` ile açınca Windows güvenlik duvarı izin isteyebilir.
+- The router may allow only one session at a time. If you open its own page, the panel steps back and reconnects within 5 minutes.
+- Ping is the time of a TCP connection to the target. It can differ a little from ICMP ping.
+- With `--lan`, the Windows firewall may ask for permission.
 
-## durum
+## status
 
-| ne | sonuç |
+| what | result |
 |---|---|
-| giriş, sinyal, bantlar, kota, ping, kablolu cihazlar | gerçek modemde çalıştı |
-| konum ölçümü, telefondan erişim, otomatik hız testi | yalnızca demo ve testlerle denendi |
-| SMS ve modem ayarları | gerçek modemde denenmedi |
-| Windows, Ubuntu | derlendi, testleri geçti |
-| macOS | denenmedi |
+| login, signal, bands, quota, ping, wired devices | worked with a real router |
+| spot measurement, phone access, automatic speed test | only tried in the demo and tests |
+| SMS and router settings | not tried on a real router |
+| Windows, Ubuntu | builds, tests pass |
+| macOS | not tried |
 
-Komut komut ayrıntısı [yetenek haritasında](docs/yetenekler.md).
+Command by command details are in the [capability map](docs/capabilities.md).
 
-## geliştirme
+## development
 
-| klasör | içinde ne var |
+| folder | what is in it |
 |---|---|
-| `src` | sunucu, modem istemcisi, kayıt, ping ve hız testi (axum, SQLite) |
-| `ui` | arayüz, WebAssembly'ye derlenir (Leptos) |
-| `shared` | ikisinin ortak tipleri |
-| `docs` | site ve yetenek haritası |
+| `src` | server, router client, storage, ping and speed test (axum, SQLite) |
+| `ui` | interface, compiled to WebAssembly (Leptos) |
+| `shared` | types used by both |
+| `docs` | website and capability map |
 
 ```
 cargo test -p zte -p shared
 ```
 
-Modemin hangi komutlara cevap verdiğini görmek için:
+To see which commands your router answers:
 
 ```
-cargo run --release -- kesif
-cargo run --release -- kesif --giris
+cargo run --release -- discover
+cargo run --release -- discover --login
 ```
 
-İlki giriş yapmaz. İkincisi şifreyi terminalde sorar, tek deneme yapar, okur ve çıkış yapar. Sonuç `discovery-report.json` dosyasına yazılır, kişisel değerler maskelenir.
+The first one does not log in. The second asks for the password in the terminal, tries once, reads and logs out. The result goes to `discovery-report.json` with personal values masked.
 
 ---
 
-Kişisel proje, ZTE ya da Turkcell ile bağlantısı yok.
+A personal project, not affiliated with ZTE or Turkcell.
