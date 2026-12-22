@@ -124,7 +124,7 @@ pub const LIVE: &[&str] = &[
     "wan_auto_clear_flow_data_switch",
 ];
 
-// konumu ya da ağı belli edenler
+// these give away the location or the network
 const PRIVATE: &[&str] = &["cell_id", "wifi_chip1_ssid1_ssid", "wifi_chip2_ssid1_ssid"];
 
 pub fn is_shareable(name: &str) -> bool {

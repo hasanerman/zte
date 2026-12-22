@@ -36,7 +36,7 @@ fn probe_structures<T: Transport>(router: &mut Router<T>) -> Value {
 }
 
 pub fn before_login<T: Transport>(router: &mut Router<T>) -> Value {
-    println!("girişsiz okunuyor:");
+    println!("reading without login:");
     json!({"before_login": probe(router, BEFORE_LOGIN)})
 }
 
@@ -54,7 +54,7 @@ pub fn with_login<T: Transport>(
     if report["login"]["ok"] != true {
         return false;
     }
-    println!("girişli okunuyor:");
+    println!("reading with login:");
     report["after_login"] = probe(router, AFTER_LOGIN);
     report["structures"] = probe_structures(router);
     report["logout"] = match router.post("LOGOUT", &[]) {
@@ -62,7 +62,7 @@ pub fn with_login<T: Transport>(
         Ok(_) => "unexpected reply".into(),
         Err(error) => json!({"error": error}),
     };
-    println!("çıkış: {}", report["logout"]);
+    println!("logout: {}", report["logout"]);
     true
 }
 
