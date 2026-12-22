@@ -63,7 +63,7 @@ impl Access {
         self.state.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
-    // başka siteler tarayıcı üzerinden panele erişemesin
+    // keep other sites out, the browser would let them in
     pub fn visitor(&self, peer: IpAddr, headers: &HeaderMap, method: &Method) -> Visitor {
         let value = |name: HeaderName| headers.get(name).and_then(|value| value.to_str().ok());
         let Some(host) = value(header::HOST) else {
@@ -168,8 +168,8 @@ mod tests {
 
     #[test]
     fn guessing_is_paused_and_the_cookie_opens() {
-        let access = Access::new(80, Some(hash("dogru-sifre").unwrap()));
-        let cookie = access.unlock("dogru-sifre", 0).unwrap();
+        let access = Access::new(80, Some(hash("right-password").unwrap()));
+        let cookie = access.unlock("right-password", 0).unwrap();
         let mut sent = HeaderMap::new();
         sent.insert(header::COOKIE, cookie.split(';').next().unwrap().parse().unwrap());
         assert!(access.is_unlocked(&sent));
@@ -177,7 +177,7 @@ mod tests {
         for _ in 0..TRIES {
             assert!(access.unlock("yanlis", 10).is_none());
         }
-        assert!(access.unlock("dogru-sifre", 11).is_none());
-        assert!(access.unlock("dogru-sifre", 10 + PAUSE).is_some());
+        assert!(access.unlock("right-password", 11).is_none());
+        assert!(access.unlock("right-password", 10 + PAUSE).is_some());
     }
 }
