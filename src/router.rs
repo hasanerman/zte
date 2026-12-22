@@ -11,7 +11,14 @@ use crate::http::Transport;
 const GET_PATH: &str = "/goform/goform_get_cmd_process";
 const SET_PATH: &str = "/goform/goform_set_cmd_process";
 // başka hiçbir yazma komutu gitmez
-const ALLOWED_POSTS: &[&str] = &["LOGIN_MULTI_USER", "LOGOUT"];
+const ALLOWED_POSTS: &[&str] = &[
+    "LOGIN_MULTI_USER",
+    "LOGOUT",
+    "SET_BEARER_PREFERENCE",
+    "BAND_SELECT",
+    "setAccessPointInfo",
+    "REBOOT_DEVICE",
+];
 
 pub type Fields = Map<String, Value>;
 
@@ -52,6 +59,20 @@ impl<T: Transport> Router<T> {
         self.request("GET", &format!("{GET_PATH}?{}", encode(&params)), "")
     }
 
+    pub fn messages(&mut self) -> Result<Fields, String> {
+        let params = [
+            ("isTest", "false"),
+            ("cmd", "sms_data_total"),
+            ("page", "0"),
+            ("data_per_page", "100"),
+            ("mem_store", "1"),
+            ("tags", "10"),
+            ("order_by", "order by id desc"),
+        ]
+        .map(|(name, value)| (name, value.to_string()));
+        self.request("GET", &format!("{GET_PATH}?{}", encode(&params)), "")
+    }
+
     pub fn post(&mut self, goform_id: &str, fields: &[(&str, String)]) -> Result<Fields, String> {
         if !ALLOWED_POSTS.contains(&goform_id) {
             return Err(format!("{goform_id} izinli değil"));
@@ -88,12 +109,53 @@ fn encode(params: &[(&str, String)]) -> String {
     pairs.join("&")
 }
 
+pub fn decode(body: &str) -> BTreeMap<String, String> {
+    let unescape = |value: &str| {
+        let mut bytes = value.bytes();
+        let mut out = Vec::new();
+        while let Some(byte) = bytes.next() {
+            let hex = |b: Option<u8>| b.and_then(|b| (b as char).to_digit(16)).unwrap_or(0) as u8;
+            out.push(if byte == b'%' {
+                hex(bytes.next()) << 4 | hex(bytes.next())
+            } else {
+                byte
+            });
+        }
+        String::from_utf8_lossy(&out).into_owned()
+    };
+    body.split('&')
+        .filter_map(|pair| pair.split_once('='))
+        .map(|(k, v)| (k.into(), unescape(v)))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
+    fn unknown_writes_are_refused() {
+        struct Never;
+        impl Transport for Never {
+            fn send(&mut self, _: &str, _: &str, _: &str, _: &str) -> Result<crate::http::Reply, String> {
+                panic!("istek gitti")
+            }
+        }
+        let mut router = Router::new(Never, Duration::ZERO);
+        for name in [
+            "LTE_LOCK_CELL_SET",
+            "RESTORE_FACTORY_SETTINGS",
+            "SEND_SMS",
+            "DELETE_SMS",
+        ] {
+            assert!(router.post(name, &[]).unwrap_err().contains("izinli değil"));
+        }
+    }
+
+    #[test]
     fn form_values_are_escaped() {
-        assert_eq!(encode(&[("user", "a&b=ü".into())]), "user=a%26b%3D%C3%BC");
+        let body = encode(&[("user", "a&b=ü".into())]);
+        assert_eq!(body, "user=a%26b%3D%C3%BC");
+        assert_eq!(decode(&body)["user"], "a&b=ü");
     }
 }
