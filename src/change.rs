@@ -105,7 +105,7 @@ impl State {
         Ok(Some(password))
     }
 
-    // aynı ayarın şu anki hali, geri almak için
+    // same setting as it is now, for undo
     pub fn current(&self, change: &Change) -> Result<Change, ChangeError> {
         Ok(match change {
             Change::Mode(_) => Change::Mode(self.mode.ok_or(ChangeError::Unreadable)?),
@@ -166,7 +166,7 @@ impl State {
                     return Err(ChangeError::Invalid);
                 }
                 let mask = wanted.iter().fold(0_u64, |mask, band| mask | 1 << (band - 1));
-                // operatörün kapattığı bant açılmaz
+                // never open a band the operator closed
                 if mask & !original != 0 {
                     return Err(ChangeError::Invalid);
                 }
@@ -249,7 +249,7 @@ mod tests {
 
     fn state() -> State {
         let point = json!({"ChipIndex": "0", "AccessPointIndex": "0", "AccessPointSwitchStatus": "1",
-            "SSID": "Ev", "AuthMode": "WPA2PSK", "EncrypType": "CCMP", "Password": BASE64_STANDARD.encode("eski-sifre"),
+            "SSID": "Home", "AuthMode": "WPA2PSK", "EncrypType": "CCMP", "Password": BASE64_STANDARD.encode("old-secret"),
             "ApIsolate": "0", "ApBroadcastDisabled": "0"});
         let wifi = vec![point.as_object().unwrap().clone()];
         State {
@@ -294,14 +294,14 @@ mod tests {
     #[test]
     fn wifi_keeps_what_was_not_changed() {
         let state = state();
-        let write = state.write(&wifi("Salon", None), ALL).unwrap();
-        assert_eq!(value(&write, "SSID"), "Salon");
+        let write = state.write(&wifi("Lounge", None), ALL).unwrap();
+        assert_eq!(value(&write, "SSID"), "Lounge");
         assert_eq!(value(&write, "EncrypType"), "CCMP");
-        assert_eq!(value(&write, "Password"), BASE64_STANDARD.encode("eski-sifre"));
-        let back = state.current(&wifi("Salon", None)).unwrap();
-        assert_eq!(back, wifi("Ev", Some("eski-sifre")));
-        assert!(state.has(&back) && state.has(&wifi("Ev", None)));
-        assert!(!state.has(&wifi("Ev", Some("yeni-sifre"))));
+        assert_eq!(value(&write, "Password"), BASE64_STANDARD.encode("old-secret"));
+        let back = state.current(&wifi("Lounge", None)).unwrap();
+        assert_eq!(back, wifi("Home", Some("old-secret")));
+        assert!(state.has(&back) && state.has(&wifi("Home", None)));
+        assert!(!state.has(&wifi("Home", Some("new-secret"))));
     }
 
     #[test]
@@ -310,8 +310,8 @@ mod tests {
         for (name, password) in [
             ("", None),
             ("a&b", None),
-            ("Ev", Some("kisa")),
-            ("Ev", Some("şifreşifre")),
+            ("Home", Some("short")),
+            ("Home", Some("pässwörd1")),
         ] {
             assert_eq!(
                 state.write(&wifi(name, password), ALL),
@@ -321,16 +321,19 @@ mod tests {
         }
         state.wifi[0].remove("EncrypType");
         assert_eq!(
-            state.write(&wifi("Salon", None), ALL),
+            state.write(&wifi("Lounge", None), ALL),
             Err(ChangeError::Unreadable)
         );
         state.steering = true;
-        assert_eq!(state.write(&wifi("Salon", None), ALL), Err(ChangeError::Steering));
+        assert_eq!(
+            state.write(&wifi("Lounge", None), ALL),
+            Err(ChangeError::Steering)
+        );
     }
 
     #[test]
     fn wifi_password_is_never_shown() {
         let shown = serde_json::to_string(&state().shown(ALL)).unwrap();
-        assert!(!shown.contains("eski-sifre") && !shown.contains(&BASE64_STANDARD.encode("eski-sifre")));
+        assert!(!shown.contains("old-secret") && !shown.contains(&BASE64_STANDARD.encode("old-secret")));
     }
 }
