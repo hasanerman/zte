@@ -99,6 +99,30 @@ pub const AFTER_LOGIN: &[(&str, &[&str])] = &[
     ("restart", RESTART),
 ];
 
+pub const LIVE: &[&str] = &[
+    "loginfo",
+    "network_type",
+    "network_provider_fullname",
+    "ppp_status",
+    "lte_rsrp",
+    "sinr",
+    "cell_id",
+    "Z_PCI",
+    "Z_dl_earfcn",
+    "ZCELLINFO_band",
+    "lte_ca_pcell_band",
+    "lte_ca_pcell_bandwidth",
+    "lte_ca_scell_info",
+    "lte_band_lock",
+    "monthly_rx_bytes",
+    "monthly_tx_bytes",
+    "realtime_rx_thrpt",
+    "realtime_tx_thrpt",
+    "realtime_time",
+    "traffic_clear_date",
+    "wan_auto_clear_flow_data_switch",
+];
+
 // konumu ya da ağı belli edenler
 const PRIVATE: &[&str] = &["cell_id", "wifi_chip1_ssid1_ssid", "wifi_chip2_ssid1_ssid"];
 
