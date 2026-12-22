@@ -1,0 +1,23 @@
+{
+  "loginfo": "ok",
+  "network_type": "LTE_A",
+  "network_provider_fullname": "Turkcell",
+  "ppp_status": "ipv4_ipv6_connected",
+  "lte_rsrp": "-77",
+  "sinr": "13.0",
+  "cell_id": "1234567",
+  "Z_PCI": "101",
+  "Z_dl_earfcn": "100",
+  "ZCELLINFO_band": "LTE B1",
+  "lte_ca_pcell_band": "1",
+  "lte_ca_pcell_bandwidth": "20.0",
+  "lte_ca_scell_info": "202,2,3,1651,20.0;203,2,3,1795,10.0;",
+  "lte_band_lock": "0x20000800C5",
+  "monthly_rx_bytes": "356000000000",
+  "monthly_tx_bytes": "56000000000",
+  "realtime_rx_thrpt": "56864",
+  "realtime_tx_thrpt": "135776",
+  "realtime_time": "44875",
+  "traffic_clear_date": "1",
+  "wan_auto_clear_flow_data_switch": "on"
+}
