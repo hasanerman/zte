@@ -16,7 +16,7 @@ use crate::tls::{self, Stream};
 const HOST: &str = "speed.cloudflare.com";
 const STREAMS: usize = 4;
 const LENGTH: Duration = Duration::from_secs(8);
-// tcp hızlanırken ölçme
+// don't measure while tcp speeds up
 const WARMUP: Duration = Duration::from_millis(1500);
 const TIMEOUT: Duration = Duration::from_secs(5);
 const DOWN_LIMIT: u64 = 200_000_000;
@@ -105,7 +105,7 @@ fn check(stream: &mut dyn Stream) -> Result<usize> {
             break end + 4;
         }
         match stream.read(&mut buffer).map_err(failed)? {
-            0 => return Err(failed("sunucu yanıtı yarım kaldı")),
+            0 => return Err(failed("the server reply was cut off")),
             read => head.extend_from_slice(&buffer[..read]),
         }
     };
@@ -117,8 +117,11 @@ fn status(head: &[u8]) -> Result<()> {
     match head.split(|b| *b == b' ').nth(1) {
         Some(b"200") => Ok(()),
         Some(b"429") => Err(TestError::Limited),
-        Some(code) => Err(failed(format!("sunucu {} döndü", String::from_utf8_lossy(code)))),
-        None => Err(failed("sunucu yanıtı anlaşılmadı")),
+        Some(code) => Err(failed(format!(
+            "the server returned {}",
+            String::from_utf8_lossy(code)
+        ))),
+        None => Err(failed("could not understand the server reply")),
     }
 }
 
@@ -222,7 +225,7 @@ fn test(live: &watch::Sender<Snapshot>, scheduled: bool) -> Result<Speed> {
     let mut addresses = (HOST, 443).to_socket_addrs().map_err(failed)?;
     let address = addresses
         .find(SocketAddr::is_ipv4)
-        .ok_or_else(|| failed("sunucu bulunamadı"))?;
+        .ok_or_else(|| failed("server not found"))?;
     let idle = (0..10)
         .filter_map(|_| {
             thread::sleep(Duration::from_millis(100));

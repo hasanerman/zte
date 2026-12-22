@@ -11,7 +11,7 @@ use crate::store::Store;
 
 const EVERY: Duration = Duration::from_secs(5);
 const KEEP: usize = 60;
-// 1 sn sonra tcp kendi tekrar dener, kayıp say
+// tcp retries by itself after 1 s, count that as loss
 const LOST: Duration = Duration::from_millis(950);
 
 pub fn measure(target: &SocketAddr) -> Option<f32> {
