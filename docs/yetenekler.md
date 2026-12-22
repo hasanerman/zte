@@ -35,7 +35,8 @@ Modem: MF297D, `CR_TKCTURMF297DV1.0.0B18`. Son güncelleme: 22.12.2026
 | kablolu cihazlar | `lan_station_list` | doğrulandı |
 | wi-fi cihazları | `station_list` | cevap geliyor, liste boştu. 5 GHz ayrımı `ssid_index` içindeki "5G" yazısından |
 | sms sayıları | `sms_capacity_info` | doğrulandı |
-| sms içeriği | `sms_data_total` | arayüzde var |
+| sms içeriği | `sms_data_total` | arayüzde var, panelde kodlandı |
+| wi-fi adı ve şifresi | `queryAccessPointInfo` | arayüzde var, panelde kodlandı |
 | wi-fi durumu | `wifi_*` | doğrulandı |
 | şebeke modu | `net_select` | doğrulandı |
 | açık bantlar | `lte_band_lock` | doğrulandı, maske B1 B3 B7 B8 B20 B38 |
@@ -45,11 +46,15 @@ Modem: MF297D, `CR_TKCTURMF297DV1.0.0B18`. Son güncelleme: 22.12.2026
 
 | özellik | komut | durum |
 |---|---|---|
-| wi-fi ayarları | `setAccessPointInfo` | arayüzde var |
-| şebeke modu | `SET_BEARER_PREFERENCE` | arayüzde var |
-| yeniden başlatma | `REBOOT_DEVICE` | arayüzde var |
-| bant seçimi | `BAND_SELECT` | bilinmiyor, sayfası bulunamadı |
-| hücre kilidi | `LTE_LOCK_CELL_SET` | bilinmiyor, sayfası bulunamadı |
+| wi-fi ayarları | `setAccessPointInfo` | arayüzde var, panelde kodlandı |
+| şebeke modu | `SET_BEARER_PREFERENCE` | arayüzde var, panelde kodlandı |
+| yeniden başlatma | `REBOOT_DEVICE` | arayüzde var, panelde kodlandı |
+| bant seçimi | `BAND_SELECT` | bilinmiyor, sayfası bulunamadı. Panelde kodlandı, maskenin biçimi (`0x5`) tahmin |
+| hücre kilidi | `LTE_LOCK_CELL_SET` | bilinmiyor, sayfası bulunamadı, panelde yok |
+
+Bu komutların hiçbiri gerçek modeme gönderilmedi, yalnızca sahte modemle denendi.
+
+Panel bunların dışında yazma komutu göndermez. Bantlar yalnızca modemin ilk okunan listesinden seçilir. Ayar yazılınca modemden tekrar okunur, 3 dakikada onaylanmazsa ya da internet 90 saniye geri gelmezse eskisi yazılır.
 
 Desteklenmeyen alan da modemden boş dönebiliyor.
 
@@ -60,6 +65,8 @@ Panel 22.12.2026'da gerçek modemle açıldı: giriş, canlı sinyal, bantlar, k
 ## henüz denenmeyenler
 
 - oturum düşünce yeniden bağlanma ve modemin kendi arayüzüyle birlikte kullanım
+- bütün yazma komutları ve geri alma
+- sms içeriği ve `queryAccessPointInfo` cevabının biçimi
 - dolu wi-fi cihaz listesi
 - cihaz bağlantı süresi, `connect_time` saniye varsayıldı
 - konum ölçümü ve harici anten farkı, yalnızca örnek veriyle
@@ -69,10 +76,13 @@ Panel 22.12.2026'da gerçek modemle açıldı: giriş, canlı sinyal, bantlar, k
 
 ## bilinen sınırlar
 
-- modem yeniden başlatma tek başına ayırt edilmiyor, "modeme ulaşılamıyor" diye yazılıyor
+- wi-fi adı değişince bilgisayar ağdan düşerse panel modeme ulaşamaz, geri alma ancak bağlantı gelince çalışır
+- wi-fi adı ya da şifresi denenirken program çökerse eski hali hatırlanmaz, şifre diske yazılmıyor
+- 2,4 ve 5 GHz birleşik çalışıyorsa wi-fi ayarı değiştirilmez
+- fişten çekilerek modem yeniden başlatma tek başına ayırt edilmiyor, "modeme ulaşılamıyor" diye yazılıyor
 - iki anten girişi ayrı ayrı okunamıyor, 2x2 mimo'nun çalıştığı doğrulanamaz
 - hız testi sürerken ping değerleri yükselir, saatlik tabloya da girer
 
 ## henüz yok
 
-sms, wi-fi ayarları, şebeke modu, bant seçimi, yeniden başlatma
+sms gönderme ve silme, misafir ağı, kanal seçimi, zamanlı yeniden başlatma ayarı
