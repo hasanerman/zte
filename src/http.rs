@@ -30,9 +30,9 @@ impl Https {
     pub fn new(host: &str, pinned: Option<String>) -> Result<Self, String> {
         let host: Ipv4Addr = host
             .parse()
-            .map_err(|_| format!("'{host}' bir IPv4 adresi değil, örnek: 192.168.1.1"))?;
+            .map_err(|_| format!("'{host}' is not an IPv4 address, example: 192.168.1.1"))?;
         if !host.is_private() {
-            return Err(format!("{host} yerel ağ adresi değil"));
+            return Err(format!("{host} is not a local network address"));
         }
         Ok(Self { host, pinned })
     }
@@ -45,14 +45,16 @@ impl Transport for Https {
 
     fn send(&mut self, method: &str, path: &str, cookie: &str, body: &str) -> Result<Reply, String> {
         let host = self.host.to_string();
-        let fail = |e: std::io::Error| format!("{host} ile konuşulamadı: {e}");
+        let fail = |e: std::io::Error| format!("could not talk to {host}: {e}");
         let tcp = TcpStream::connect_timeout(&SocketAddr::from((self.host, 443)), TIMEOUT).map_err(fail)?;
         tcp.set_read_timeout(Some(TIMEOUT)).map_err(fail)?;
         tcp.set_write_timeout(Some(TIMEOUT)).map_err(fail)?;
         tcp.set_nodelay(true).map_err(fail)?;
         let (mut stream, fingerprint) = tls::connect(&host, tcp)?;
         if self.pinned.get_or_insert_with(|| fingerprint.clone()) != &fingerprint {
-            return Err("modemin sertifikası değişti, eminsen --yeni-sertifika ile başlat".into());
+            return Err(
+                "the router certificate changed, start with --new-certificate if you trust it".into(),
+            );
         }
 
         let mut request = format!(
@@ -89,7 +91,7 @@ pub fn parse(raw: &[u8]) -> Result<Reply, String> {
     let split = raw
         .windows(4)
         .position(|w| w == b"\r\n\r\n")
-        .ok_or("yanıt yarım kaldı")?;
+        .ok_or("the reply was cut off")?;
     let head = String::from_utf8_lossy(&raw[..split]);
     let mut body = raw[split + 4..].to_vec();
     let mut lines = head.split("\r\n");
@@ -97,7 +99,7 @@ pub fn parse(raw: &[u8]) -> Result<Reply, String> {
         .next()
         .and_then(|line| line.split(' ').nth(1))
         .and_then(|code| code.parse().ok())
-        .ok_or("yanıt HTTP değil")?;
+        .ok_or("the reply is not HTTP")?;
 
     let mut cookies = Vec::new();
     for (name, value) in lines.filter_map(|line| line.split_once(':')) {
@@ -108,13 +110,13 @@ pub fn parse(raw: &[u8]) -> Result<Reply, String> {
                 cookies.push((key.trim().into(), val.trim().into()));
             }
         } else if name.eq_ignore_ascii_case("content-length") {
-            let length: usize = value.parse().map_err(|_| "bozuk içerik uzunluğu")?;
+            let length: usize = value.parse().map_err(|_| "bad content length")?;
             if body.len() < length {
-                return Err("yanıt yarım kaldı".into());
+                return Err("the reply was cut off".into());
             }
             body.truncate(length);
         } else if name.eq_ignore_ascii_case("transfer-encoding") {
-            return Err("parçalı yanıt desteklenmiyor".into());
+            return Err("chunked replies are not supported".into());
         }
     }
     Ok(Reply {

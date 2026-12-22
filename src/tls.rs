@@ -6,7 +6,7 @@ use crate::crypto::sha256;
 pub trait Stream: Read + Write {}
 impl<T: Read + Write> Stream for T {}
 
-// sertifika zte'nin fabrika sertifikası, sistem tanımıyor
+// zte factory certificate, the system doesn't know it
 #[cfg(any(windows, target_os = "macos"))]
 pub fn connect(host: &str, tcp: TcpStream) -> Result<(Box<dyn Stream>, String), String> {
     let connector = native_tls::TlsConnector::builder()
@@ -21,7 +21,7 @@ pub fn connect(host: &str, tcp: TcpStream) -> Result<(Box<dyn Stream>, String), 
         .ok()
         .flatten()
         .and_then(|c| c.to_der().ok())
-        .ok_or("modem sertifika göndermedi")?;
+        .ok_or("the router sent no certificate")?;
     Ok((Box::new(stream), sha256(&der)))
 }
 
@@ -29,7 +29,7 @@ pub fn connect(host: &str, tcp: TcpStream) -> Result<(Box<dyn Stream>, String), 
 pub fn connect(host: &str, tcp: TcpStream) -> Result<(Box<dyn Stream>, String), String> {
     use openssl::ssl::{SslConnector, SslMethod, SslOptions, SslVerifyMode};
 
-    // SSL_OP_LEGACY_SERVER_CONNECT, modemin tls eski
+    // SSL_OP_LEGACY_SERVER_CONNECT, old tls on the router
     const LEGACY_SERVER_CONNECT: u32 = 0x4;
 
     let mut builder = SslConnector::builder(SslMethod::tls_client()).map_err(|e| e.to_string())?;
@@ -49,7 +49,7 @@ pub fn connect(host: &str, tcp: TcpStream) -> Result<(Box<dyn Stream>, String), 
         .ssl()
         .peer_certificate()
         .and_then(|c| c.to_der().ok())
-        .ok_or("modem sertifika göndermedi")?;
+        .ok_or("the router sent no certificate")?;
     Ok((Box::new(stream), sha256(&der)))
 }
 
