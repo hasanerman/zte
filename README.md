@@ -7,9 +7,13 @@ ZTE MF297D (Turkcell Superbox) için yerel panel. Sunucusu da arayüzü de Rust.
 - **Hız**: elle ya da otomatik hız testi, yük altında gecikme, saatlere göre ping, kayıp ve SINR
 - **Geçmiş**: 7 güne kadar grafik, olay kaydı, CSV
 - **Cihazlar**: bağlı cihazlar, isim verme
+- **SMS**: gelen mesajlar, yalnızca okur
+- **Modem**: şebeke modu, bant seçimi, Wi-Fi adı ve şifresi, yeniden başlatma
 - **Ayarlar**: kota, bildirim, tanılama raporu
 
-Yalnızca okur, modemde ayar değiştirmez.
+Modem sayfası dışında hiçbir şey modeme yazmaz. O sayfadaki komutlar **gerçek modemde henüz denenmedi**, ilk denemeyi modemin yanındayken yap.
+
+Her değişiklikte eski ve yeni değer gösterilir, onay istenir. 3 dakika içinde "Kalsın" demezsen eski ayar geri yazılır.
 
 ## kurulum
 
@@ -47,7 +51,7 @@ cargo run --release -- --demo
 
 ## bilmen gerekenler
 
-- Panel yalnızca bu bilgisayardan açılır, `--ag` verirsen ev ağından şifreyle de açılır. Bu bağlantı şifrelenmez. Modem şifresi telefondan kabul edilmez. Windows güvenlik duvarı izin isteyebilir.
+- Panel yalnızca bu bilgisayardan açılır, `--ag` verirsen ev ağından şifreyle de açılır. Bu bağlantı şifrelenmez. Modem şifresi, SMS ve modem ayarları telefondan açılmaz. Windows güvenlik duvarı izin isteyebilir.
 - Hız testi Cloudflare'in `speed.cloudflare.com` sunucusunu kullanır ve en çok yaklaşık 260 MB harcar. Otomatik test kapalı gelir.
 - Şifre sadece program açıkken bellekte durur. Yanlışsa tekrar denenmez.
 - Modem aynı anda tek oturum tutuyor olabilir. Kendi arayüzüne girersen panel geri çekilir ve en geç 5 dakika sonra yeniden bağlanır.
