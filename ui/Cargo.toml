@@ -1,0 +1,21 @@
+[package]
+name = "ui"
+version = "0.2.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+js-sys = "0.3"
+leptos = { version = "0.8", features = ["csr"] }
+serde.workspace = true
+serde_json.workspace = true
+shared.workspace = true
+wasm-bindgen.workspace = true
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = [
+    "AudioContext", "AudioDestinationNode", "AudioNode", "AudioParam", "GainNode", "OscillatorNode", "OscillatorType",
+    "DomRect", "Element", "EventSource", "HtmlElement", "Location", "MediaQueryList", "MessageEvent",
+    "PointerEvent", "RequestInit", "Response", "Storage", "Window",
+] }
