@@ -52,3 +52,21 @@ pub fn connect(host: &str, tcp: TcpStream) -> Result<(Box<dyn Stream>, String), 
         .ok_or("modem sertifika göndermedi")?;
     Ok((Box::new(stream), sha256(&der)))
 }
+
+#[cfg(any(windows, target_os = "macos"))]
+pub fn public(host: &str, tcp: TcpStream) -> Result<Box<dyn Stream>, String> {
+    let connector = native_tls::TlsConnector::new().map_err(|e| e.to_string())?;
+    let stream = connector.connect(host, tcp).map_err(|e| e.to_string())?;
+    Ok(Box::new(stream))
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
+pub fn public(host: &str, tcp: TcpStream) -> Result<Box<dyn Stream>, String> {
+    use openssl::ssl::{SslConnector, SslMethod};
+
+    let connector = SslConnector::builder(SslMethod::tls_client())
+        .map_err(|e| e.to_string())?
+        .build();
+    let stream = connector.connect(host, tcp).map_err(|e| e.to_string())?;
+    Ok(Box::new(stream))
+}
