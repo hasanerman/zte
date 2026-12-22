@@ -18,14 +18,14 @@ use crate::timeline::Timeline;
 impl Page {
     pub fn hash(self) -> &'static str {
         match self {
-            Page::Overview => "#genel",
-            Page::Aim => "#yer",
-            Page::Speed => "#hiz",
-            Page::History => "#gecmis",
-            Page::Devices => "#cihazlar",
+            Page::Overview => "#overview",
+            Page::Aim => "#spot",
+            Page::Speed => "#speed",
+            Page::History => "#history",
+            Page::Devices => "#devices",
             Page::Sms => "#sms",
-            Page::Modem => "#modem",
-            Page::Settings => "#ayarlar",
+            Page::Modem => "#router",
+            Page::Settings => "#settings",
         }
     }
 
@@ -72,8 +72,8 @@ fn prefers_dark() -> bool {
 #[component]
 pub fn App() -> impl IntoView {
     let ui = Ui {
-        english: RwSignal::new(saved("dil").is_some_and(|lang| lang == "en")),
-        dark: RwSignal::new(saved("tema").map_or_else(prefers_dark, |theme| theme == "dark")),
+        english: RwSignal::new(saved("language").is_none_or(|language| language == "en")),
+        dark: RwSignal::new(saved("theme").map_or_else(prefers_dark, |theme| theme == "dark")),
         page: RwSignal::new(Page::current()),
         live: RwSignal::new(Snapshot::default()),
         loaded: RwSignal::new(false),
@@ -112,9 +112,20 @@ pub fn App() -> impl IntoView {
         }
     });
 
-    let signed_out = ui.slice(|s| s.session == Session::SignedOut);
-    // sayfa her güncellemede baştan kurulmasın
+    // don't rebuild the page on every update
     let loaded = Memo::new(move |_| ui.loaded.get());
+    // notifications follow the page language
+    Effect::new(move |_| {
+        let english = ui.english.get();
+        if is_here() && loaded.get() {
+            let settings = ui.live.with_untracked(|s| s.settings.clone());
+            if settings.english != english {
+                ui.save(settings);
+            }
+        }
+    });
+
+    let signed_out = ui.slice(|s| s.session == Session::SignedOut);
     let content = move || {
         if ui.locked.get() {
             return view! { <UnlockPage /> }.into_any();
@@ -159,11 +170,11 @@ fn Preferences() -> impl IntoView {
     let ui = use_ui();
     let theme = move |_| {
         ui.dark.update(|dark| *dark = !*dark);
-        save("tema", if ui.dark.get_untracked() { "dark" } else { "light" });
+        save("theme", if ui.dark.get_untracked() { "dark" } else { "light" });
     };
     let language = move |_| {
         ui.english.update(|english| *english = !*english);
-        save("dil", if ui.english.get_untracked() { "en" } else { "tr" });
+        save("language", if ui.english.get_untracked() { "en" } else { "tr" });
     };
     let label = move || match ui.dark.get() {
         true => ui.t("Açık tema", "Light theme"),
