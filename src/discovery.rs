@@ -178,7 +178,7 @@ mod tests {
     #[test]
     fn other_writes_are_refused() {
         let mut router = router("5");
-        assert!(router.post("REBOOT_DEVICE", &[]).is_err());
+        assert!(router.post("RESTORE_FACTORY_SETTINGS", &[]).is_err());
         assert!(router.transport.posts.is_empty());
     }
 }
