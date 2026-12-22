@@ -31,9 +31,9 @@ Modem: MF297D, `CR_TKCTURMF297DV1.0.0B18`. Son güncelleme: 22.12.2026
 | aylık kullanım | `monthly_rx_bytes`, `monthly_tx_bytes`, `monthly_time` | doğrulandı |
 | kota ayarı | `data_volume_*`, `traffic_clear_date` | doğrulandı |
 | oturum kullanımı | `realtime_rx_bytes`, `realtime_tx_bytes`, `realtime_time` | doğrulandı |
-| anlık hız | `realtime_rx_thrpt`, `realtime_tx_thrpt` | değer geliyor, birimi bilinmiyor |
+| anlık hız | `realtime_rx_thrpt`, `realtime_tx_thrpt` | doğrulandı, modemin arayüzü 8 ile çarpıyor, yani bayt/sn |
 | kablolu cihazlar | `lan_station_list` | doğrulandı |
-| wi-fi cihazları | `station_list` | cevap geliyor, liste boştu |
+| wi-fi cihazları | `station_list` | cevap geliyor, liste boştu. 5 GHz ayrımı `ssid_index` içindeki "5G" yazısından |
 | sms sayıları | `sms_capacity_info` | doğrulandı |
 | sms içeriği | `sms_data_total` | arayüzde var |
 | wi-fi durumu | `wifi_*` | doğrulandı |
@@ -52,3 +52,27 @@ Modem: MF297D, `CR_TKCTURMF297DV1.0.0B18`. Son güncelleme: 22.12.2026
 | hücre kilidi | `LTE_LOCK_CELL_SET` | bilinmiyor, sayfası bulunamadı |
 
 Desteklenmeyen alan da modemden boş dönebiliyor.
+
+## panelde denenenler
+
+Panel 22.12.2026'da gerçek modemle açıldı: giriş, canlı sinyal, bantlar, kota, ping ve kablolu cihaz listesi çalıştı. Hız testi gerçek hatta bir kez yapıldı, Windows bildirimi gönderildi.
+
+## henüz denenmeyenler
+
+- oturum düşünce yeniden bağlanma ve modemin kendi arayüzüyle birlikte kullanım
+- dolu wi-fi cihaz listesi
+- cihaz bağlantı süresi, `connect_time` saniye varsayıldı
+- konum ölçümü ve harici anten farkı, yalnızca örnek veriyle
+- gerçek telefondan erişim, yalnızca Ubuntu içinde ağdan istekle denendi
+- otomatik hız testi, Ubuntu ve macOS bildirimleri
+- macOS'un tamamı
+
+## bilinen sınırlar
+
+- modem yeniden başlatma tek başına ayırt edilmiyor, "modeme ulaşılamıyor" diye yazılıyor
+- iki anten girişi ayrı ayrı okunamıyor, 2x2 mimo'nun çalıştığı doğrulanamaz
+- hız testi sürerken ping değerleri yükselir, saatlik tabloya da girer
+
+## henüz yok
+
+sms, wi-fi ayarları, şebeke modu, bant seçimi, yeniden başlatma
