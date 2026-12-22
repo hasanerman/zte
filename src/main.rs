@@ -36,19 +36,19 @@ use crate::monitor::{Command, Monitor};
 use crate::router::Router;
 use crate::store::Store;
 
-const USAGE: &str = "kullanım: zte [seçenekler]
-       zte kesif [--giris] [--host 192.168.1.1]
+const USAGE: &str = "usage: zte [options]
+       zte discover [--login] [--host 192.168.1.1]
 
-  --demo               modem olmadan örnek veriyle aç
-  --host 192.168.1.1   modem adresi
-  --port 8297          panelin portu
-  --ag                 telefondan da açılsın, şifre sorar
-  --ag-sifresi         telefon şifresini değiştir
-  --kota 1000          aylık kota, GB
-  --ping 1.1.1.1:443   ping hedefi
-  --ping-yok           ping ölçme
-  --veri zte.sqlite3   geçmiş dosyası
-  --yeni-sertifika     modem sertifikası değiştiyse";
+  --demo               open with sample data, no router needed
+  --host 192.168.1.1   router address
+  --port 8297          port of the panel
+  --lan                also open it to your phone, asks for a password
+  --lan-password       change the phone password
+  --quota 1000         monthly quota, GB
+  --ping 1.1.1.1:443   ping target
+  --no-ping            do not measure ping
+  --data zte.sqlite3   history file
+  --new-certificate    if the router certificate changed";
 const REPORT: &str = "discovery-report.json";
 
 struct Options {
@@ -80,24 +80,24 @@ fn options(args: impl Iterator<Item = String>) -> Result<Options, String> {
         new_certificate: false,
     };
     let mut args = args.peekable();
-    if args.next_if_eq("kesif").is_some() {
+    if args.next_if_eq("discover").is_some() {
         options.discover = true;
     }
     while let Some(arg) = args.next() {
-        let mut value = || args.next().ok_or(format!("{arg} için değer eksik\n\n{USAGE}"));
-        let wrong = format!("{arg} değeri geçersiz\n\n{USAGE}");
+        let mut value = || args.next().ok_or(format!("{arg} needs a value\n\n{USAGE}"));
+        let wrong = format!("bad value for {arg}\n\n{USAGE}");
         match arg.as_str() {
-            "--giris" => options.login = true,
+            "--login" => options.login = true,
             "--demo" => options.demo = true,
             "--host" => options.host = value()?,
             "--port" => options.port = value()?.parse().map_err(|_| wrong)?,
-            "--kota" => options.quota = Some(value()?.parse().ok().filter(|gb| *gb > 0).ok_or(wrong)?),
+            "--quota" => options.quota = Some(value()?.parse().ok().filter(|gb| *gb > 0).ok_or(wrong)?),
             "--ping" => options.ping = Some(value()?.parse().map_err(|_| wrong)?),
-            "--ag" => options.lan = true,
-            "--ag-sifresi" => (options.lan, options.new_password) = (true, true),
-            "--ping-yok" => options.ping = None,
-            "--veri" => options.data = value()?.into(),
-            "--yeni-sertifika" => options.new_certificate = true,
+            "--lan" => options.lan = true,
+            "--lan-password" => (options.lan, options.new_password) = (true, true),
+            "--no-ping" => options.ping = None,
+            "--data" => options.data = value()?.into(),
+            "--new-certificate" => options.new_certificate = true,
             _ => return Err(USAGE.into()),
         }
     }
@@ -116,18 +116,18 @@ fn discover(options: &Options) -> Result<bool, String> {
 
     let mut ok = true;
     if options.login {
-        println!("\nönce modemin kendi arayüzünden çıkış yap");
-        prompt("kullanıcı adı: ")?;
+        println!("\nfirst sign out of the router's own page");
+        prompt("user name: ")?;
         let mut user = String::new();
         std::io::stdin().read_line(&mut user).map_err(|e| e.to_string())?;
-        prompt("şifre (görünmez): ")?;
+        prompt("password (hidden): ")?;
         let password = rpassword::read_password().map_err(|e| e.to_string())?;
         ok = discovery::with_login(&mut router, &mut report, user.trim(), &password);
     }
 
     let text = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?;
     std::fs::write(REPORT, text + "\n").map_err(|e| e.to_string())?;
-    println!("\nrapor: {REPORT}");
+    println!("\nreport: {REPORT}");
     Ok(ok)
 }
 
@@ -146,20 +146,23 @@ fn start<T: Transport + Send + 'static>(
 }
 
 fn new_password() -> Result<String, String> {
-    println!("telefondan girerken sorulacak panel şifresi, modem şifresinden farklı olsun");
-    prompt("yeni şifre (görünmez): ")?;
+    println!("panel password for your phone, make it different from the router password");
+    prompt("new password (hidden): ")?;
     let password = rpassword::read_password().map_err(|e| e.to_string())?;
     if password.chars().count() < access::MIN_PASSWORD {
-        return Err(format!("şifre en az {} karakter olmalı", access::MIN_PASSWORD));
+        return Err(format!(
+            "the password needs at least {} characters",
+            access::MIN_PASSWORD
+        ));
     }
-    prompt("tekrar: ")?;
+    prompt("again: ")?;
     if rpassword::read_password().map_err(|e| e.to_string())? != password {
-        return Err("şifreler aynı değil".into());
+        return Err("the passwords do not match".into());
     }
     access::hash(&password)
 }
 
-// paket göndermez, sadece hangi ağ kartı olduğunu sorar
+// sends nothing, only asks which interface it would use
 fn own_address(router: &str) -> Option<String> {
     let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)).ok()?;
     socket.connect((router, 443)).ok()?;
@@ -179,7 +182,7 @@ fn panel(options: Options) -> Result<bool, String> {
     let address = SocketAddr::from((interface, options.port));
     let listener = runtime
         .block_on(TcpListener::bind(address))
-        .map_err(|e| format!("{address} açılamadı, panel zaten çalışıyor olabilir: {e}"))?;
+        .map_err(|e| format!("could not open {address}, the panel may already be running: {e}"))?;
 
     let store = Arc::new(if options.demo {
         Store::memory()?
@@ -257,9 +260,9 @@ fn panel(options: Options) -> Result<bool, String> {
         if options.demo { " (demo)" } else { "" }
     );
     if let Some(lan) = &live.borrow().lan {
-        println!("telefondan: {lan}");
+        println!("phone: {lan}");
     }
-    println!("kapatmak için Ctrl+C");
+    println!("Ctrl+C to stop");
     let access = Arc::new(Access::new(options.port, password));
     let app = web::App {
         live,
@@ -275,7 +278,7 @@ fn panel(options: Options) -> Result<bool, String> {
             _ = tokio::signal::ctrl_c() => Ok(()),
         }
     });
-    println!("kapanıyor");
+    println!("stopping");
     let _ = commands.send(Command::Stop);
     let _ = worker.join();
     served.map(|()| true)
@@ -306,13 +309,13 @@ mod tests {
 
     #[test]
     fn arguments_are_read() {
-        let options = parse(&["--port", "9000", "--kota", "500", "--ping-yok"]).unwrap();
+        let options = parse(&["--port", "9000", "--quota", "500", "--no-ping"]).unwrap();
         assert_eq!(
             (options.port, options.quota, options.ping),
             (9000, Some(500), None)
         );
-        assert!(parse(&["kesif", "--giris"]).unwrap().discover);
-        for wrong in [&["--port"][..], &["--kota", "0"], &["--ping", "x"], &["--yok"]] {
+        assert!(parse(&["discover", "--login"]).unwrap().discover);
+        for wrong in [&["--port"][..], &["--quota", "0"], &["--ping", "x"], &["--nope"]] {
             assert!(parse(wrong).is_err());
         }
     }
