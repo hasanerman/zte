@@ -183,7 +183,7 @@ pub fn ModemPage() -> impl IntoView {
     };
 
     view! {
-        <div class="top"><h1>"Modem"</h1>
+        <div class="top"><h1>{move || ui.t("Modem", "Router")}</h1>
             <span class="muted">{move || ui.t("Buradaki düğmeler modeme yazar.", "The buttons here write to the router.")}</span>
         </div>
         <p class="note">{move || ui.t(
@@ -237,7 +237,7 @@ pub fn ModemPage() -> impl IntoView {
                 </div>
             </section>
         </main>
-        <dialog node_ref=dialog aria-labelledby="soru" on:close=move |_| asked.set(None)>
+        <dialog node_ref=dialog aria-labelledby="question" on:close=move |_| asked.set(None)>
             {move || asked.get().map(|action| {
                 let english = ui.english.get();
                 let title = match &action {
@@ -261,7 +261,7 @@ pub fn ModemPage() -> impl IntoView {
                     Asked::Restart => None,
                 };
                 view! {
-                    <h2 id="soru">{title}</h2>
+                    <h2 id="question">{title}</h2>
                     {rows.map(|(from, to)| view! {
                         <dl>
                             <div><dt>{ui.t("Şimdi", "Now")}</dt><dd>{from}</dd></div>
