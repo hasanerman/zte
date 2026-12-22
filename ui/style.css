@@ -146,6 +146,16 @@ code { background: var(--sunk); border: 1px solid var(--line); border-radius: 4p
 .h5 { background: var(--accent); }
 .legend { display: flex; align-items: center; gap: 3px; font-size: 12px; margin-top: 8px; }
 .legend i { width: 18px; height: 10px; border-radius: 2px; }
+.picks { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+.wifi { display: grid; gap: 12px; }
+.wifi label:not(.check) { display: grid; gap: 4px; }
+.wifi .line { margin-top: 4px; }
+.sms li { gap: 0; } .sms .ph { margin-bottom: 4px; } .sms p { white-space: pre-line; overflow-wrap: anywhere; }
+dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 20px; width: min(460px, calc(100vw - 24px)); }
+dialog::backdrop { background: rgb(0 0 0 / .5); }
+dialog h2 { font-size: 18px; margin-bottom: 10px; }
+dialog dd { overflow-wrap: anywhere; }
+dialog .warn { margin-top: 10px; }
 .stack { display: grid; gap: 14px; }
 .chart { min-height: 316px; }
 .tag { font-size: 12px; font-weight: 650; border: 1px solid var(--accent); color: var(--accent); border-radius: 4px; padding: 0 6px; margin-left: 8px; }
@@ -157,8 +167,8 @@ code { background: var(--sunk); border: 1px solid var(--line); border-radius: 4p
   .side { position: fixed; inset: auto 0 0; height: auto; padding: 4px 6px; z-index: 2; }
   .brand, .model, .foot { display: none; }
   .phone { display: block; margin-top: 12px; }
-  .side nav { grid-template-columns: repeat(6, 1fr); }
-  .side nav a { flex-direction: column; gap: 2px; padding: 6px 0; font-size: 11px; position: relative; }
+  .side nav { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .side nav a { flex-direction: column; gap: 2px; padding: 6px 0; font-size: clamp(9.5px, 2.8vw, 11px); position: relative; }
   .page { padding: 12px 12px 84px; }
   .top h1 { font-size: 19px; } .top .upd { margin-left: 0; }
   .panel { padding: 14px; }
