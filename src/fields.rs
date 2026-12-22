@@ -100,6 +100,7 @@ pub const AFTER_LOGIN: &[(&str, &[&str])] = &[
 ];
 
 pub const LIVE: &[&str] = &[
+    "cr_version",
     "loginfo",
     "network_type",
     "network_provider_fullname",
