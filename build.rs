@@ -18,7 +18,7 @@ fn main() {
         .env_remove("RUSTC_WORKSPACE_WRAPPER")
         .status()
         .unwrap();
-    assert!(status.success(), "arayüz derlenemedi");
+    assert!(status.success(), "could not build the ui");
 
     wasm_bindgen_cli_support::Bindgen::new()
         .input_path(target.join("wasm32-unknown-unknown/wasm/ui.wasm"))
