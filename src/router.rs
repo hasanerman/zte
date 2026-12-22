@@ -10,7 +10,7 @@ use crate::http::Transport;
 
 const GET_PATH: &str = "/goform/goform_get_cmd_process";
 const SET_PATH: &str = "/goform/goform_set_cmd_process";
-// başka hiçbir yazma komutu gitmez
+// no other write command gets out
 const ALLOWED_POSTS: &[&str] = &[
     "LOGIN_MULTI_USER",
     "LOGOUT",
@@ -47,7 +47,7 @@ impl<T: Transport> Router<T> {
         }
         match serde_json::from_slice(&reply.body) {
             Ok(Value::Object(fields)) => Ok(fields),
-            _ => Err(format!("beklenmeyen yanıt ({} bayt)", reply.body.len())),
+            _ => Err(format!("unexpected reply ({} bytes)", reply.body.len())),
         }
     }
 
@@ -75,7 +75,7 @@ impl<T: Transport> Router<T> {
 
     pub fn post(&mut self, goform_id: &str, fields: &[(&str, String)]) -> Result<Fields, String> {
         if !ALLOWED_POSTS.contains(&goform_id) {
-            return Err(format!("{goform_id} izinli değil"));
+            return Err(format!("{goform_id} is not allowed"));
         }
         let versions = self.read(VERSIONS)?;
         let rd = self.read(&["RD"])?;
@@ -138,7 +138,7 @@ mod tests {
         struct Never;
         impl Transport for Never {
             fn send(&mut self, _: &str, _: &str, _: &str, _: &str) -> Result<crate::http::Reply, String> {
-                panic!("istek gitti")
+                panic!("a request was sent")
             }
         }
         let mut router = Router::new(Never, Duration::ZERO);
@@ -148,7 +148,7 @@ mod tests {
             "SEND_SMS",
             "DELETE_SMS",
         ] {
-            assert!(router.post(name, &[]).unwrap_err().contains("izinli değil"));
+            assert!(router.post(name, &[]).unwrap_err().contains("is not allowed"));
         }
     }
 
