@@ -64,13 +64,13 @@ fn fields(time: i64, age: i64) -> Map<String, Value> {
         "realtime_time": "44880", "traffic_clear_date": "1",
         "wan_auto_clear_flow_data_switch": "on",
         "lan_station_list": [
-            {"mac_addr": "02:00:00:00:00:01", "hostname": "Masaüstü", "ip_addr": "192.168.1.2", "connect_time": "46800"}
+            {"mac_addr": "02:00:00:00:00:01", "hostname": "Desktop", "ip_addr": "192.168.1.2", "connect_time": "46800"}
         ],
         "station_list": [
-            {"mac_addr": "02:00:00:00:00:02", "hostname": "Salon TV", "ip_addr": "192.168.1.3", "ssid_index": "5G_1", "connect_time": "21900"},
-            {"mac_addr": "02:00:00:00:00:03", "hostname": "Telefon", "ip_addr": "192.168.1.4", "ssid_index": "5G_1", "connect_time": "7500"},
+            {"mac_addr": "02:00:00:00:00:02", "hostname": "Living room TV", "ip_addr": "192.168.1.3", "ssid_index": "5G_1", "connect_time": "21900"},
+            {"mac_addr": "02:00:00:00:00:03", "hostname": "Phone", "ip_addr": "192.168.1.4", "ssid_index": "5G_1", "connect_time": "7500"},
             {"mac_addr": "02:00:00:00:00:04", "hostname": "Tablet", "ip_addr": "192.168.1.5", "ssid_index": "1", "connect_time": "3100"},
-            {"mac_addr": "02:00:00:00:00:05", "hostname": "misafir-telefon", "ip_addr": "192.168.1.6", "ssid_index": "1", "connect_time": "840"}
+            {"mac_addr": "02:00:00:00:00:05", "hostname": "guest-phone", "ip_addr": "192.168.1.6", "ssid_index": "1", "connect_time": "840"}
         ],
     });
     match value {
@@ -86,7 +86,7 @@ impl Demo {
         let wifi = ["0", "1"].map(|chip| {
             json!({"ChipIndex": chip, "AccessPointIndex": "0", "AccessPointSwitchStatus": "1",
                 "SSID": if chip == "0" { "Demo-2.4" } else { "Demo-5" }, "AuthMode": "WPA2PSK", "EncrypType": "CCMP",
-                "Password": "ZGVtby1zaWZyZQ==", "ApIsolate": "0", "ApBroadcastDisabled": "0"})
+                "Password": "ZGVtby1wYXNzd29yZA==", "ApIsolate": "0", "ApBroadcastDisabled": "0"})
         });
         Self {
             started: now(),
@@ -121,10 +121,10 @@ impl Demo {
         store.save_pings(&minutes)?;
 
         for (name, antenna, rsrp, sinr) in [
-            ("Salon pencere", Antenna::Internal, -84.0, 11.6),
-            ("Balkon kapısı", Antenna::Internal, -81.0, 9.2),
-            ("Koridor", Antenna::Internal, -97.0, 3.4),
-            ("Salon pencere", Antenna::External, -79.0, 14.8),
+            ("Living room window", Antenna::Internal, -84.0, 11.6),
+            ("Balcony door", Antenna::Internal, -81.0, 9.2),
+            ("Hallway", Antenna::Internal, -97.0, 3.4),
+            ("Living room window", Antenna::External, -79.0, 14.8),
         ] {
             let (time, bands) = (end - DAY, "B1 + B3".into());
             store.add_spot(&Spot {
@@ -219,8 +219,8 @@ impl Transport for Demo {
             json!({"result": if login { "0" } else { "success" }})
         } else if path.contains("sms_data_total") {
             json!({"messages": [
-                message("ÖRNEK", "1", "26,12,21,18,40,0,+12", "Örnek mesaj: bu ay 412 GB kullandın."),
-                message("+90 555 000 00 00", "0", "26,12,18,9,12,0,+12", "Bu mesaj da örnek, modemden gelmiyor."),
+                message("EXAMPLE", "1", "26,12,21,18,40,0,+12", "Example message: you used 412 GB this month."),
+                message("+90 555 000 00 00", "0", "26,12,18,9,12,0,+12", "This one is made up too, not from the router."),
             ]})
         } else {
             let names = path
