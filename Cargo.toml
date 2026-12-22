@@ -14,7 +14,10 @@ version = "0.2.0"
 edition = "2024"
 
 [dependencies]
+argon2 = "0.6"
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio"] }
+getrandom = "0.4"
+notify-rust = "4"
 rpassword = "7.5"
 rusqlite = { version = "0.44", features = ["bundled"] }
 serde.workspace = true
