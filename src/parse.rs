@@ -26,7 +26,7 @@ pub fn signal(fields: &Fields) -> Signal {
             earfcn: number(fields, "Z_dl_earfcn"),
             pci: number(fields, "Z_PCI"),
         });
-        // pci, ?, bant, earfcn, mhz
+        // pci, ?, band, earfcn, mhz
         for entry in text(fields, "lte_ca_scell_info").split(';') {
             let parts: Vec<_> = entry.split(',').collect();
             if let [pci, _, band, earfcn, mhz, ..] = parts[..]
@@ -92,7 +92,7 @@ fn sms_text(hex: &str) -> Option<String> {
     Some(String::from_utf16_lossy(&units?).replace('\r', ""))
 }
 
-// tarih yy,aa,gg,ss,dd,sn,+dilim
+// yy,mm,dd,hh,mm,ss,+zone
 fn sms_time(date: &str) -> String {
     match date.split(',').collect::<Vec<_>>()[..] {
         [year, month, day, hour, minute, ..] => {
@@ -105,7 +105,7 @@ fn sms_time(date: &str) -> String {
 pub fn messages(fields: &Fields) -> Option<Vec<Message>> {
     let items = fields.get("messages")?.as_array()?;
     let received = items.iter().filter_map(Value::as_object).filter(|item| {
-        // 0 okunmuş, 1 yeni, gerisi giden ve taslak
+        // 0 read, 1 new, the rest are sent or drafts
         matches!(text(item, "tag"), "0" | "1")
     });
     let read = |item: &Fields| Message {
@@ -153,7 +153,7 @@ mod tests {
     }
 
     fn recorded() -> Fields {
-        fields(serde_json::from_str(include_str!("../tests/canli.json")).unwrap())
+        fields(serde_json::from_str(include_str!("../tests/live.json")).unwrap())
     }
 
     #[test]

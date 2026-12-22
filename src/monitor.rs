@@ -21,7 +21,7 @@ const POLL: i64 = 3;
 const MAX_POLL: i64 = 60;
 const DEVICES_EVERY: i64 = 30;
 const LOST_AFTER: u32 = 3;
-// modemin kendi arayüzünü sürekli atmayalım
+// don't keep kicking out the router's own page
 const YIELD_SECONDS: i64 = 300;
 const STEADY_SECONDS: i64 = 30;
 pub const MEASURE: i64 = 60;
@@ -138,7 +138,7 @@ impl<T: Transport> Monitor<T> {
         if self.attempt.is_some() {
             self.revert(Outcome::Interrupted, now());
             if self.attempt.is_some() {
-                eprintln!("son modem ayarı geri alınamadı, modemin arayüzünden kontrol et");
+                eprintln!("could not revert the last router setting, check it on the router's own page");
             }
         }
         if self.signed_in_at.is_some() {
@@ -409,7 +409,7 @@ impl<T: Transport> Monitor<T> {
         }
         let from = state.current(&change)?;
         let original = self.original_bands(state.mask());
-        // geri dönüşü yazılamayan ayara hiç başlama
+        // don't start what can't be undone
         state.write(&from, original)?;
         let (name, fields) = state.write(&change, original)?;
         if !matches!(from, Change::Wifi { .. }) {
@@ -418,7 +418,7 @@ impl<T: Transport> Monitor<T> {
             saved.map_err(ChangeError::Router)?;
         }
         let was_connected = self.last.as_ref().is_some_and(|signal| signal.connected);
-        // cevap gelmese de uygulanmış olabilir, takip et
+        // may have worked even without a reply, keep watching
         if let Ok(reply) = self.router.post(name, &fields)
             && text(&reply, "result") != "success"
         {
@@ -506,9 +506,9 @@ impl<T: Transport> Monitor<T> {
                 }
                 self.finish(reason);
             }
-            // bir sonraki turda yine dener
+            // tries again next round
             Err(error) => {
-                eprintln!("ayar geri alınamadı: {error:?}");
+                eprintln!("could not revert the setting: {error:?}");
                 self.show_change();
             }
         }
@@ -541,7 +541,7 @@ impl<T: Transport> Monitor<T> {
         self.show_change();
     }
 
-    // program yarıda kapandıysa eski ayara dön
+    // go back if the program stopped midway
     fn resume(&mut self, now: i64) {
         let saved = self.store.meta(PENDING).ok().flatten();
         if self.attempt.is_none()
@@ -695,7 +695,7 @@ impl<T: Transport> Monitor<T> {
         self.track_bands(next.bands(), now);
     }
 
-    // bantlar boşta gidip geliyor, oturunca yaz
+    // bands come and go when idle, wait until they settle
     fn track_bands(&mut self, bands: String, now: i64) {
         if bands == self.bands || bands.is_empty() {
             self.changing_bands = None;
@@ -773,7 +773,7 @@ mod tests {
     impl Transport for Fake {
         fn send(&mut self, method: &str, path: &str, _: &str, body: &str) -> Result<Reply, String> {
             if self.down {
-                return Err("yok".into());
+                return Err("down".into());
             }
             let reply = if method == "POST" {
                 let form = crate::router::decode(body);
@@ -817,12 +817,12 @@ mod tests {
     }
 
     fn monitor() -> Monitor<Fake> {
-        let mut values: Value = serde_json::from_str(include_str!("../tests/canli.json")).unwrap();
+        let mut values: Value = serde_json::from_str(include_str!("../tests/live.json")).unwrap();
         values["LD"] = "nonce".into();
         values["net_select"] = "NETWORK_auto".into();
         values["queryAccessPointInfo"] = json!([{"ChipIndex": "0", "AccessPointIndex": "0",
-            "AccessPointSwitchStatus": "1", "SSID": "Ev", "AuthMode": "WPA2PSK", "EncrypType": "CCMP",
-            "Password": "ZXNraS1zaWZyZQ==", "ApIsolate": "0", "ApBroadcastDisabled": "0"}]);
+            "AccessPointSwitchStatus": "1", "SSID": "Home", "AuthMode": "WPA2PSK", "EncrypType": "CCMP",
+            "Password": "b2xkLXNlY3JldA==", "ApIsolate": "0", "ApBroadcastDisabled": "0"}]);
         values["psw_fail_num_str"] = "5".into();
         let fake = Fake {
             values,
@@ -1071,10 +1071,10 @@ mod tests {
     #[test]
     fn wifi_password_stays_out_of_the_database_and_the_page() {
         let mut monitor = signed_in();
-        let password = Some("yeni-sifre".to_string());
+        let password = Some("new-secret".to_string());
         let change = Change::Wifi {
             chip: 0,
-            name: "Salon".into(),
+            name: "Lounge".into(),
             hidden: false,
             password,
         };
@@ -1083,13 +1083,13 @@ mod tests {
         monitor.tick(1013);
         monitor.keep(1014).unwrap();
         let page = serde_json::to_string(&*monitor.live.borrow()).unwrap();
-        assert!(page.contains("Salon") && !page.contains("sifre") && !page.contains("ZXNr"));
-        assert!(!format!("{:?}", kinds(&monitor)).contains("sifre"));
+        assert!(page.contains("Lounge") && !page.contains("secret") && !page.contains("b2xk"));
+        assert!(!format!("{:?}", kinds(&monitor)).contains("secret"));
         let undo = monitor.undo.clone().unwrap();
         monitor.change(undo, 1020).unwrap();
         assert_eq!(
             monitor.router.transport.values["queryAccessPointInfo"][0]["Password"],
-            "ZXNraS1zaWZyZQ=="
+            "b2xkLXNlY3JldA=="
         );
     }
 
