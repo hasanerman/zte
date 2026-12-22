@@ -99,6 +99,9 @@ pub enum EventKind {
     RouterBack { seconds: i64 },
     NewDevice { name: String },
     Quota { percent: u8 },
+    Applied { change: Change },
+    Reverted { change: Change },
+    Restarted,
 }
 
 pub fn duration(seconds: i64, english: bool) -> String {
@@ -120,7 +123,10 @@ impl EventKind {
     }
 
     pub fn is_urgent(&self) -> bool {
-        !matches!(self, Self::CellChanged { .. } | Self::BandsChanged { .. })
+        !matches!(
+            self,
+            Self::CellChanged { .. } | Self::BandsChanged { .. } | Self::Applied { .. } | Self::Restarted
+        )
     }
 
     pub fn text(&self, english: bool) -> String {
@@ -159,6 +165,27 @@ impl EventKind {
                 };
                 format!("{}: {name}", t("Yeni cihaz", "New device"))
             }
+            Self::Applied { change } => {
+                format!(
+                    "{}: {}: {}",
+                    t("Ayar değişti", "Setting changed"),
+                    change.title(english),
+                    change.value(english)
+                )
+            }
+            Self::Reverted { change } => {
+                format!(
+                    "{}: {}: {}",
+                    t("Ayar geri alındı", "Setting reverted"),
+                    change.title(english),
+                    change.value(english)
+                )
+            }
+            Self::Restarted => t(
+                "Modem panelden yeniden başlatıldı",
+                "Router restarted from the panel",
+            )
+            .into(),
             Self::Quota { percent } if english => format!("{percent}% of the monthly quota is used"),
             Self::Quota { percent } => format!("Aylık kotanın %{percent} kadarı kullanıldı"),
         }
@@ -187,7 +214,138 @@ pub enum Notice {
     Locked(String),
     Busy,
     SessionClosed,
+    Restarting,
     Router(String),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub enum Mode {
+    Auto,
+    Lte,
+    Wcdma,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Wifi {
+    pub chip: u8,
+    pub name: String,
+    pub hidden: bool,
+    pub on: bool,
+    pub protected: bool,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Modem {
+    pub mode: Option<Mode>,
+    pub bands: Vec<u16>,
+    pub allowed_bands: Vec<u16>,
+    pub steering: bool,
+    pub wifi: Vec<Wifi>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub enum Change {
+    Mode(Mode),
+    Bands(Vec<u16>),
+    Wifi {
+        chip: u8,
+        name: String,
+        hidden: bool,
+        password: Option<String>,
+    },
+    WifiPower {
+        chip: u8,
+        on: bool,
+    },
+}
+
+impl Change {
+    pub fn is_wifi(&self) -> bool {
+        matches!(self, Self::Wifi { .. } | Self::WifiPower { .. })
+    }
+
+    pub fn without_password(&self) -> Self {
+        match self.clone() {
+            Self::Wifi {
+                chip, name, hidden, ..
+            } => Self::Wifi {
+                chip,
+                name,
+                hidden,
+                password: None,
+            },
+            other => other,
+        }
+    }
+
+    pub fn title(&self, english: bool) -> &'static str {
+        match (self, english) {
+            (Self::Mode(_), false) => "Şebeke modu",
+            (Self::Mode(_), true) => "Network mode",
+            (Self::Bands(_), false) => "Bantlar",
+            (Self::Bands(_), true) => "Bands",
+            (Self::Wifi { chip: 0, .. } | Self::WifiPower { chip: 0, .. }, _) => "Wi-Fi 2.4 GHz",
+            _ => "Wi-Fi 5 GHz",
+        }
+    }
+
+    pub fn value(&self, english: bool) -> String {
+        let t = |turkish: &'static str, other: &'static str| if english { other } else { turkish };
+        match self {
+            Self::Mode(Mode::Auto) => t("Otomatik", "Automatic").into(),
+            Self::Mode(Mode::Lte) => t("Yalnızca 4G", "4G only").into(),
+            Self::Mode(Mode::Wcdma) => t("Yalnızca 3G", "3G only").into(),
+            Self::Bands(bands) => bands
+                .iter()
+                .map(|band| format!("B{band}"))
+                .collect::<Vec<_>>()
+                .join(" "),
+            Self::Wifi { name, hidden, .. } if *hidden => format!("{name} ({})", t("gizli", "hidden")),
+            Self::Wifi { name, .. } => name.clone(),
+            Self::WifiPower { on: true, .. } => t("Açık", "On").into(),
+            Self::WifiPower { on: false, .. } => t("Kapalı", "Off").into(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub enum ChangeError {
+    SignedOut,
+    Waiting,
+    Unreadable,
+    Stale,
+    Same,
+    Invalid,
+    Steering,
+    Refused,
+    Router(String),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub enum Outcome {
+    Kept,
+    Reverted,
+    TimedOut,
+    NoConnection,
+    NotApplied,
+    Interrupted,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Pending {
+    pub from: Change,
+    pub to: Change,
+    pub until: i64,
+    pub applied: bool,
+    pub reverting: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Message {
+    pub number: String,
+    pub time: String,
+    pub unread: bool,
+    pub text: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -297,6 +455,10 @@ pub struct Snapshot {
     pub testing: Option<Testing>,
     pub test_error: Option<TestError>,
     pub lan: Option<String>,
+    pub modem: Option<Modem>,
+    pub pending: Option<Pending>,
+    pub outcome: Option<Outcome>,
+    pub undo: Option<Change>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
