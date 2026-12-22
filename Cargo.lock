@@ -3150,6 +3150,7 @@ version = "0.2.0"
 dependencies = [
  "argon2",
  "axum",
+ "base64",
  "getrandom",
  "native-tls",
  "notify-rust",
