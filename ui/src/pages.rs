@@ -6,9 +6,11 @@ use leptos::task::spawn_local;
 use shared::{Event, Login, Notice, Quality, RSRP_STEPS, Rename, SINR_STEPS, Session, Snapshot, quality};
 
 use crate::aim::AimPage;
+use crate::modem::{ModemPage, PendingNote};
 use crate::net;
 use crate::panels::{CellPanel, DevicesPanel, EventsPanel, PingPanel, SignalPanel, UsagePanel, event_rows};
 use crate::settings::{SettingsPage, UnlockPage};
+use crate::sms::SmsPage;
 use crate::speed::SpeedPage;
 use crate::state::{Page, Ui, now, use_ui};
 use crate::timeline::Timeline;
@@ -21,6 +23,8 @@ impl Page {
             Page::Speed => "#hiz",
             Page::History => "#gecmis",
             Page::Devices => "#cihazlar",
+            Page::Sms => "#sms",
+            Page::Modem => "#modem",
             Page::Settings => "#ayarlar",
         }
     }
@@ -32,6 +36,8 @@ impl Page {
             Page::Speed,
             Page::History,
             Page::Devices,
+            Page::Sms,
+            Page::Modem,
             Page::Settings,
         ]
         .into_iter()
@@ -123,6 +129,12 @@ pub fn App() -> impl IntoView {
             Page::Overview => view! { <Overview /> }.into_any(),
             Page::Aim => view! { <AimPage /> }.into_any(),
             Page::Speed => view! { <SpeedPage /> }.into_any(),
+            Page::Sms | Page::Modem if !is_here() => view! {
+                <p>{ui.t("Bu bölüm yalnızca panelin çalıştığı bilgisayardan açılır.", "This section only opens on the computer running the panel.")}</p>
+            }
+            .into_any(),
+            Page::Sms => view! { <SmsPage /> }.into_any(),
+            Page::Modem => view! { <ModemPage /> }.into_any(),
             Page::Settings => view! { <SettingsPage /> }.into_any(),
             Page::History => view! { <HistoryPage /> }.into_any(),
             Page::Devices => view! { <DevicesPage /> }.into_any(),
@@ -134,6 +146,7 @@ pub fn App() -> impl IntoView {
             <Sidebar />
             <div class="page">
                 <Notices />
+                {is_here().then(|| view! { <PendingNote /> })}
                 {content}
                 <div class="phone"><Preferences /></div>
             </div>
@@ -190,6 +203,8 @@ fn Sidebar() -> impl IntoView {
                     "Cihazlar",
                     "Devices",
                 )}
+                {is_here().then(|| link(Page::Sms, r#"<path d="M3 4h14v10H8l-4 3v-3H3z"/>"#, "SMS", "SMS"))}
+                {is_here().then(|| link(Page::Modem, r#"<rect x="2" y="10" width="16" height="6" rx="1"/><path d="M5 13h1M9 13h1M14 10V3"/>"#, "Modem", "Router"))}
                 {link(Page::Settings, r#"<path d="M2 5h9M15 5h3M2 15h3M9 15h9"/><circle cx="13" cy="5" r="2"/><circle cx="7" cy="15" r="2"/>"#, "Ayarlar", "Settings")}
             </nav>
             <div class="foot"><Preferences /></div>
@@ -252,6 +267,14 @@ fn Notices() -> impl IntoView {
                 ui.t(
                     "Modem oturumu kapattı, kendi arayüzü açılmış olabilir. Birazdan yeniden bağlanılacak.",
                     "The router closed the session, its own page may be open. Reconnecting shortly.",
+                ),
+                None,
+                true,
+            ),
+            Notice::Restarting => (
+                ui.t(
+                    "Modem yeniden başlıyor, birkaç dakika sürebilir.",
+                    "The router is restarting, this can take a few minutes.",
                 ),
                 None,
                 true,
