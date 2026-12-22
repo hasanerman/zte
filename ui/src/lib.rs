@@ -1,9 +1,11 @@
 mod aim;
 mod chart;
+mod modem;
 mod net;
 mod pages;
 mod panels;
 mod settings;
+mod sms;
 mod speed;
 mod state;
 mod timeline;
