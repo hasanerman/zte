@@ -7,16 +7,16 @@ use crate::masking::describe;
 use crate::router::{Router, text};
 
 const MAX_ATTEMPTS: i32 = 5;
-// 5 yanlışta kilitliyor
+// locks after 5 wrong tries
 const MIN_ATTEMPTS_LEFT: i32 = 3;
 
 fn meaning(code: &str) -> &'static str {
     match code {
-        "0" | "4" => "giriş yapıldı",
-        "1" => "giriş başarısız",
-        "2" => "başka bir kullanıcı açık",
-        "3" => "şifre yanlış",
-        "5" => "modem girişi reddetti",
+        "0" | "4" => "signed in",
+        "1" => "login failed",
+        "2" => "another user is signed in",
+        "3" => "wrong password",
+        "5" => "the router refused the login",
         _ => "bilinmeyen kod",
     }
 }
@@ -84,18 +84,24 @@ pub fn login<T: Transport>(
         Some("") => MAX_ATTEMPTS,
         Some(count) => count
             .parse()
-            .map_err(|_| "kalan giriş hakkı okunamadı".to_string())?,
-        None => return Err("modem kalan giriş hakkını bildirmedi".to_string().into()),
+            .map_err(|_| "could not read the remaining login attempts".to_string())?,
+        None => {
+            return Err("the router did not report the remaining login attempts"
+                .to_string()
+                .into());
+        }
     };
     if left < MIN_ATTEMPTS_LEFT {
         return Err(LoginError::Locked(format!(
-            "{left} giriş hakkı kaldı, önce modemin kendi arayüzünden girip çık"
+            "{left} login attempts left, sign in and out on the router's own page first"
         )));
     }
     let nonce = router.read(&["LD"])?;
     let ld = text(&nonce, "LD");
     if ld.is_empty() {
-        return Err("modem LD değeri vermedi, giriş yöntemi farklı".to_string().into());
+        return Err("the router sent no LD value, its login works differently"
+            .to_string()
+            .into());
     }
     let fields = [("user", user.to_string()), ("password", login_hash(password, ld))];
     let reply = router.post("LOGIN_MULTI_USER", &fields)?;
