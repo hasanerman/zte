@@ -1,9 +1,12 @@
+use std::collections::BTreeMap;
+
 use serde_json::{Map, Value, json};
 use shared::{Antenna, EventKind, Signal, Speed, Spot};
 
 use crate::http::{Reply, Transport};
 use crate::monitor::now;
 use crate::parse;
+use crate::router::decode;
 use crate::store::Store;
 
 const DAY: i64 = 86_400;
@@ -12,6 +15,8 @@ const THIRD_CARRIER: i64 = 30 * 60;
 
 pub struct Demo {
     started: i64,
+    settings: Map<String, Value>,
+    wifi: Vec<Value>,
 }
 
 fn noise(seed: i64) -> f32 {
@@ -76,7 +81,18 @@ fn fields(time: i64, age: i64) -> Map<String, Value> {
 
 impl Demo {
     pub fn new() -> Self {
-        Self { started: now() }
+        let mut settings = Map::new();
+        settings.insert("net_select".into(), "NETWORK_auto".into());
+        let wifi = ["0", "1"].map(|chip| {
+            json!({"ChipIndex": chip, "AccessPointIndex": "0", "AccessPointSwitchStatus": "1",
+                "SSID": if chip == "0" { "Demo-2.4" } else { "Demo-5" }, "AuthMode": "WPA2PSK", "EncrypType": "CCMP",
+                "Password": "ZGVtby1zaWZyZQ==", "ApIsolate": "0", "ApBroadcastDisabled": "0"})
+        });
+        Self {
+            started: now(),
+            settings,
+            wifi: wifi.into(),
+        }
     }
 
     pub fn fill(&self, store: &Store) -> Result<(), String> {
@@ -168,10 +184,44 @@ impl Demo {
     }
 }
 
+impl Demo {
+    fn write(&mut self, form: &BTreeMap<String, String>) {
+        for (from, to) in [
+            ("BearerPreference", "net_select"),
+            ("lte_band_mask", "lte_band_lock"),
+        ] {
+            if let Some(value) = form.get(from) {
+                self.settings.insert(to.into(), value.as_str().into());
+            }
+        }
+        let chip = form.get("ChipIndex").and_then(|chip| chip.parse::<usize>().ok());
+        if let Some(point) = chip.and_then(|chip| self.wifi.get_mut(chip)) {
+            for (name, value) in form {
+                point[name] = value.as_str().into();
+            }
+        }
+    }
+}
+
+fn message(number: &str, tag: &str, date: &str, content: &str) -> Value {
+    let content: String = content.encode_utf16().map(|unit| format!("{unit:04X}")).collect();
+    json!({"number": number, "tag": tag, "date": date, "content": content})
+}
+
 impl Transport for Demo {
-    fn send(&mut self, method: &str, path: &str, _: &str, _: &str) -> Result<Reply, String> {
+    fn send(&mut self, method: &str, path: &str, _: &str, body: &str) -> Result<Reply, String> {
         let body = if method == "POST" {
-            json!({"result": "0"})
+            let form = decode(body);
+            self.write(&form);
+            let login = form
+                .get("goformId")
+                .is_some_and(|name| name == "LOGIN_MULTI_USER");
+            json!({"result": if login { "0" } else { "success" }})
+        } else if path.contains("sms_data_total") {
+            json!({"messages": [
+                message("ÖRNEK", "1", "26,12,21,18,40,0,+12", "Örnek mesaj: bu ay 412 GB kullandın."),
+                message("+90 555 000 00 00", "0", "26,12,18,9,12,0,+12", "Bu mesaj da örnek, modemden gelmiyor."),
+            ]})
         } else {
             let names = path
                 .split("cmd=")
@@ -179,8 +229,24 @@ impl Transport for Demo {
                 .and_then(|rest| rest.split('&').next())
                 .unwrap_or_default();
             let mut all = fields(now(), 0);
+            all.extend(self.settings.clone());
+            all.insert("ResponseList".into(), self.wifi.clone().into());
+            let allowed = parse::open_bands(&all);
+            if !allowed.contains(&3) {
+                all.insert("lte_ca_scell_info".into(), "".into());
+            }
+            if !allowed.contains(&1) {
+                let main = allowed.first().map(u16::to_string).unwrap_or_default();
+                all.insert("lte_ca_pcell_band".into(), main.into());
+            }
+            let names = names.split("%2C").map(|name| {
+                if name == "queryAccessPointInfo" {
+                    "ResponseList"
+                } else {
+                    name
+                }
+            });
             names
-                .split("%2C")
                 .filter_map(|name| all.remove_entry(name))
                 .collect::<Map<_, _>>()
                 .into()
