@@ -46,8 +46,10 @@ pub fn with_login<T: Transport>(
     user: &str,
     password: &str,
 ) -> bool {
-    report["login"] =
-        login(router, user, password).unwrap_or_else(|error| json!({"ok": false, "meaning": error}));
+    report["login"] = match login(router, user, password) {
+        Ok(attempt) => attempt.report(router.cookies.keys().collect()),
+        Err(error) => json!({"ok": false, "meaning": error.text()}),
+    };
     println!("{}", report["login"]["meaning"].as_str().unwrap_or_default());
     if report["login"]["ok"] != true {
         return false;
