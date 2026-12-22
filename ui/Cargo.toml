@@ -16,6 +16,6 @@ wasm-bindgen.workspace = true
 wasm-bindgen-futures = "0.4"
 web-sys = { version = "0.3", features = [
     "AudioContext", "AudioDestinationNode", "AudioNode", "AudioParam", "GainNode", "OscillatorNode", "OscillatorType",
-    "DomRect", "Element", "EventSource", "HtmlElement", "Location", "MediaQueryList", "MessageEvent",
+    "DomRect", "Element", "EventSource", "HtmlDialogElement", "HtmlElement", "Location", "MediaQueryList", "MessageEvent",
     "PointerEvent", "RequestInit", "Response", "Storage", "Window",
 ] }
