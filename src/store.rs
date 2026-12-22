@@ -30,7 +30,7 @@ pub struct Store(Mutex<Connection>);
 type Result<T> = std::result::Result<T, String>;
 
 fn fail(error: rusqlite::Error) -> String {
-    format!("veritabanı: {error}")
+    format!("database: {error}")
 }
 
 impl Store {
@@ -201,7 +201,7 @@ impl Store {
                         first_seen
                     }
                     None => {
-                        // ilk açılışta herkes yeni sayılmasın
+                        // not everyone is new on the first run
                         let first_seen = if known == 0 { 0 } else { now };
                         db.execute(
                             "INSERT INTO devices (mac, first_seen) VALUES (?, ?)",
@@ -280,7 +280,7 @@ impl Store {
             .map_err(fail)
     }
 
-    // 1 dB altı fark sayılmaz, o zaman rsrp bakar
+    // under 1 dB is a tie, rsrp decides
     pub fn spots(&self) -> Result<Vec<Spot>> {
         let db = self.db();
         let mut query = db
@@ -429,15 +429,15 @@ mod tests {
         let mut list = [device("a")];
         store.merge_devices(DAY * 5, &mut list).unwrap();
         assert!(!list[0].new);
-        assert!(store.rename_device("a", " Salon ").unwrap());
+        assert!(store.rename_device("a", " Lounge ").unwrap());
         let mut list = [device("a"), device("b")];
         let fresh = store.merge_devices(DAY * 5 + 60, &mut list).unwrap();
         assert_eq!(
             (list[0].name.as_str(), list[0].new, list[1].new),
-            ("Salon", false, true)
+            ("Lounge", false, true)
         );
         assert_eq!(fresh, [EventKind::NewDevice { name: "pc".into() }]);
-        assert!(!store.rename_device("yok", "x").unwrap());
+        assert!(!store.rename_device("none", "x").unwrap());
     }
 
     #[test]

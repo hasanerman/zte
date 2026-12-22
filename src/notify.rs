@@ -13,7 +13,7 @@ pub fn show(text: &str) -> Result<(), String> {
 pub fn send(text: String) {
     thread::spawn(move || {
         if let Err(error) = show(&text) {
-            eprintln!("bildirim gösterilemedi: {error}");
+            eprintln!("could not show the notification: {error}");
         }
     });
 }
