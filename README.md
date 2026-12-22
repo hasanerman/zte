@@ -2,7 +2,14 @@
 
 ZTE MF297D (Turkcell Superbox) için yerel panel. Sunucusu da arayüzü de Rust.
 
-Sinyal, bantlar, baz istasyonu, aylık kota, ping, bağlı cihazlar, olay kaydı ve 7 güne kadar grafik. Şimdilik yalnızca okur, modemde ayar değiştirmez.
+- **Genel**: sinyal, bantlar, baz istasyonu, kota, ping
+- **Yer bul**: büyük canlı değer, sesli bildirim, 60 saniyelik konum ölçümü, harici anten karşılaştırması
+- **Hız**: elle ya da otomatik hız testi, yük altında gecikme, saatlere göre ping, kayıp ve SINR
+- **Geçmiş**: 7 güne kadar grafik, olay kaydı, CSV
+- **Cihazlar**: bağlı cihazlar, isim verme
+- **Ayarlar**: kota, bildirim, tanılama raporu
+
+Yalnızca okur, modemde ayar değiştirmez.
 
 ## kurulum
 
@@ -30,15 +37,18 @@ cargo run --release -- --demo
 |---|---|
 | `--host 192.168.1.1` | modem adresi |
 | `--port 8297` | panelin portu |
-| `--kota 1000` | aylık kota, GB |
+| `--kota 1000` | aylık kota, GB, Ayarlar sayfasından da değişir |
+| `--ag` | aynı ağdaki telefondan da açılır, ilk seferde şifre belirletir |
+| `--ag-sifresi` | telefon şifresini değiştirir |
 | `--ping 1.1.1.1:443` | ping hedefi |
-| `--ping-yok` | ping ölçmez, internete hiç çıkmaz |
+| `--ping-yok` | ping ölçmez |
 | `--veri zte.sqlite3` | geçmiş dosyası |
 | `--yeni-sertifika` | modem sertifikası değiştiyse |
 
 ## bilmen gerekenler
 
-- Panel yalnızca bu bilgisayardan açılır.
+- Panel yalnızca bu bilgisayardan açılır, `--ag` verirsen ev ağından şifreyle de açılır. Bu bağlantı şifrelenmez. Modem şifresi telefondan kabul edilmez. Windows güvenlik duvarı izin isteyebilir.
+- Hız testi Cloudflare'in `speed.cloudflare.com` sunucusunu kullanır ve en çok yaklaşık 260 MB harcar. Otomatik test kapalı gelir.
 - Şifre sadece program açıkken bellekte durur. Yanlışsa tekrar denenmez.
 - Modem aynı anda tek oturum tutuyor olabilir. Kendi arayüzüne girersen panel geri çekilir ve en geç 5 dakika sonra yeniden bağlanır.
 - Ping, hedefe TCP bağlantı süresidir. ICMP ping'den biraz farklı çıkabilir.
