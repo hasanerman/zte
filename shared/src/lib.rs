@@ -430,7 +430,7 @@ impl Default for Settings {
         Self {
             quota_gb: 1000,
             notify: false,
-            english: false,
+            english: true,
             speed_hours: 0,
         }
     }
