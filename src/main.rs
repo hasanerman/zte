@@ -1,5 +1,6 @@
 mod access;
 mod auth;
+mod change;
 mod crypto;
 mod demo;
 mod discovery;
