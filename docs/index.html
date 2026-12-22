@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>zte: Superbox için yerel panel</title>
-<meta name="description" content="ZTE MF297D (Turkcell Superbox) modemin sinyalini, bantlarını, kotasını ve geçmişini kendi bilgisayarından izle.">
-<meta property="og:title" content="Superbox için yerel panel">
-<meta property="og:description" content="ZTE MF297D modemin sinyalini, bantlarını, kotasını ve geçmişini kendi bilgisayarından izle.">
-<meta property="og:image" content="https://hasanerman.github.io/zte/img/paylasim.png">
+<title>zte: a local panel for the Superbox</title>
+<meta name="description" content="Watch the signal, bands, quota and history of your ZTE MF297D (Turkcell Superbox) from your own computer.">
+<meta property="og:title" content="A local panel for the Superbox">
+<meta property="og:description" content="Watch the signal, bands, quota and history of your ZTE MF297D from your own computer.">
+<meta property="og:image" content="https://hasanerman.github.io/zte/img/share.png">
 <meta property="og:url" content="https://hasanerman.github.io/zte/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='4' fill='%23171d28'/%3E%3Cpath d='M5 15v-3M9 15V9M13 15V6' stroke='%2386a8f7' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -16,105 +16,105 @@
 <body>
 <header class="bar">
   <strong>zte</strong>
-  <nav aria-label="Sayfa">
-    <a href="#ekranlar">Ekranlar</a>
-    <a href="#kurulum">Kurulum</a>
-    <a href="#durum">Durum</a>
+  <nav aria-label="Page">
+    <a href="#screens">Screens</a>
+    <a href="#install">Install</a>
+    <a href="#status">Status</a>
     <a href="https://github.com/hasanerman/zte">GitHub</a>
   </nav>
 </header>
 
 <main>
   <section class="intro">
-    <h1>Superbox'ın ne çektiğini gör</h1>
-    <p>ZTE MF297D (Turkcell Superbox) için yerel panel. Sinyali, bantları, kotayı ve pingi canlı gösterir, 7 günlük geçmişini çizer. Kendi bilgisayarında çalışır, veri toplamaz.</p>
-    <p class="act"><a class="btn" href="#kurulum">Kur</a> <a href="https://github.com/hasanerman/zte">Koda bak</a></p>
+    <h1>See what your Superbox is getting</h1>
+    <p>A local panel for the ZTE MF297D (Turkcell Superbox). It shows signal, bands, quota and ping live, and charts the last 7 days. It runs on your own computer and collects nothing.</p>
+    <p class="act"><a class="btn" href="#install">Install</a> <a href="https://github.com/hasanerman/zte">View the code</a></p>
     <figure>
-      <video controls muted loop playsinline preload="metadata" poster="img/genel.webp" width="1500" height="938" aria-label="Panelin demo modunda 39 saniyelik gezintisi">
+      <video controls muted loop playsinline preload="metadata" poster="img/overview.webp" width="1500" height="938" aria-label="A short tour of the panel in demo mode">
         <source src="img/demo.mp4" type="video/mp4">
       </video>
-      <figcaption>Demo modu. Görüntülerdeki bütün değerler örnek, gerçek bir modemden gelmiyor.</figcaption>
+      <figcaption>Demo mode. Every value in these pictures is made up, none come from a real router.</figcaption>
     </figure>
   </section>
 
-  <section id="ekranlar">
-    <h2>Ekranlar</h2>
+  <section id="screens">
+    <h2>Screens</h2>
     <article>
       <div>
-        <h3>Genel</h3>
-        <p>RSRP ve SINR'ın yanında ne anlama geldikleri de yazar. Birleşen bantlar, bağlı olduğun baz istasyonu, ayın kotası ve ping aynı sayfada.</p>
+        <h3>Overview</h3>
+        <p>RSRP and SINR come with a plain word for how good they are. Combined bands, your cell, the monthly quota and ping are on the same page.</p>
       </div>
       <picture>
-        <source srcset="img/genel-koyu.webp" media="(prefers-color-scheme: dark)">
-        <img src="img/genel.webp" width="1600" height="1032" alt="Genel sayfası: sinyal, taşıyıcılar, kota, ping ve zaman çizgisi">
+        <source srcset="img/overview-dark.webp" media="(prefers-color-scheme: dark)">
+        <img src="img/overview.webp" width="1600" height="1032" alt="Overview page: signal, carriers, quota, ping and timeline">
       </picture>
     </article>
     <article>
       <div>
-        <h3>Yer bul</h3>
-        <p>Modemi gezdirirken uzaktan okunacak kadar büyük rakamlar. İstersen SINR'ı sesle de bildirir. Her noktada 60 saniye ölçer, konumları ve harici anteni karşılaştırır.</p>
+        <h3>Find spot</h3>
+        <p>Numbers big enough to read from across the room while you move the router. It can also turn SINR into sound. Measure each spot for 60 seconds, then compare spots and the external antenna.</p>
       </div>
-      <img src="img/yer.webp" width="1600" height="1032" loading="lazy" alt="Yer bul sayfası: büyük SINR ve RSRP değerleri, altında konum tablosu">
+      <img src="img/spot.webp" width="1600" height="1032" loading="lazy" alt="Find spot page: large SINR and RSRP values above a table of spots">
     </article>
     <article>
       <div>
-        <h3>Hız</h3>
-        <p>Hız testi, hat doluyken gecikmeyi de ölçer. Saat tablosu hangi saatlerde yavaşladığını gösterir.</p>
+        <h3>Speed</h3>
+        <p>The speed test also measures latency while the line is busy. The hourly table shows when things slow down.</p>
       </div>
-      <img src="img/hiz.webp" width="1600" height="1032" loading="lazy" alt="Hız sayfası: indirme, yükleme ve saatlere göre ping tablosu">
+      <img src="img/speed.webp" width="1600" height="1032" loading="lazy" alt="Speed page: download, upload and a table of ping by hour">
     </article>
     <article>
       <div>
-        <h3>Geçmiş</h3>
-        <p>Kopmalar, hücre ve bant değişimleri grafiğin üstünde. Kayıtlar 90 gün saklanır, CSV olarak alınır.</p>
+        <h3>History</h3>
+        <p>Drops, cell changes and band changes sit on the chart. Records are kept for 90 days and can be saved as CSV.</p>
       </div>
-      <img src="img/gecmis.webp" width="1600" height="1032" loading="lazy" alt="Geçmiş sayfası: RSRP ve SINR grafikleri, olay listesi">
+      <img src="img/history.webp" width="1600" height="1032" loading="lazy" alt="History page: RSRP and SINR charts and a list of events">
     </article>
     <article>
       <div>
-        <h3>Modem</h3>
-        <p>Şebeke modu, bant seçimi, Wi-Fi ve yeniden başlatma. Önce eski ve yeni değeri gösterir. Bant ya da mod değişince 3 dakikada onaylamazsan eskisine döner.</p>
-        <p class="warn">Bu sayfanın komutları gerçek modemde henüz denenmedi.</p>
+        <h3>Router</h3>
+        <p>Network mode, band selection, Wi-Fi and restart. It shows the old and new value first. If you do not confirm a new band or mode within 3 minutes, the old one comes back.</p>
+        <p class="warn">The commands on this page have not been tried on a real router yet.</p>
       </div>
-      <img src="img/modem.webp" width="1600" height="1032" loading="lazy" alt="Modem sayfası: şebeke modu, bant seçimi ve Wi-Fi ayarları">
+      <img src="img/router.webp" width="1600" height="1032" loading="lazy" alt="Router page: network mode, band selection and Wi-Fi settings">
     </article>
     <article class="phone">
       <div>
-        <h3>Telefondan</h3>
-        <p><code>--ag</code> ile başlatırsan aynı ağdaki telefondan şifreyle açılır. SMS ve modem ayarları telefona kapalıdır.</p>
+        <h3>On your phone</h3>
+        <p>Start it with <code>--lan</code> to open it with a password from a phone on the same network. SMS and router settings stay off limits there.</p>
       </div>
-      <img src="img/telefon.webp" width="780" height="1600" loading="lazy" alt="Panelin telefon görünümü">
+      <img src="img/phone.webp" width="780" height="1600" loading="lazy" alt="The panel on a phone">
     </article>
   </section>
 
-  <section id="kurulum">
-    <h2>Kurulum</h2>
-    <p>Tek gereken <a href="https://rustup.rs">Rust</a>. İlk derleme birkaç dakika sürebilir.</p>
+  <section id="install">
+    <h2>Install</h2>
+    <p>All you need is <a href="https://rustup.rs">Rust</a>. The first build can take a few minutes.</p>
     <pre tabindex="0"><code>git clone https://github.com/hasanerman/zte
 cd zte
 cargo run --release</code></pre>
-    <p>Sonra <code>http://127.0.0.1:8297</code> adresini aç ve modem şifreni oraya yaz.</p>
-    <p>Modemin yoksa örnek veriyle bak:</p>
+    <p>Then open <code>http://127.0.0.1:8297</code> and type your router password there.</p>
+    <p>No router? Look around with sample data:</p>
     <pre tabindex="0"><code>cargo run --release -- --demo</code></pre>
-    <p class="muted">Ubuntu'da önce: <code>sudo apt install build-essential pkg-config libssl-dev</code></p>
+    <p class="muted">On Ubuntu, first: <code>sudo apt install build-essential pkg-config libssl-dev</code></p>
   </section>
 
-  <section id="durum">
-    <h2>Durum</h2>
+  <section id="status">
+    <h2>Status</h2>
     <div class="scroll"><table>
-      <thead><tr><th>Ne</th><th>Sonuç</th></tr></thead>
+      <thead><tr><th>What</th><th>Result</th></tr></thead>
       <tbody>
-        <tr><td>Giriş, sinyal, bantlar, kota, ping, kablolu cihazlar</td><td class="good">Gerçek modemde çalıştı</td></tr>
-        <tr><td>Konum ölçümü, telefondan erişim, otomatik hız testi</td><td>Yalnızca demo ve testlerle denendi</td></tr>
-        <tr><td>SMS ve modem ayarları</td><td class="warn">Gerçek modemde denenmedi</td></tr>
-        <tr><td>Windows, Ubuntu</td><td class="good">Derlendi, testleri geçti</td></tr>
-        <tr><td>macOS</td><td class="warn">Denenmedi</td></tr>
+        <tr><td>Login, signal, bands, quota, ping, wired devices</td><td class="good">Worked with a real router</td></tr>
+        <tr><td>Spot measurement, phone access, automatic speed test</td><td>Only tried in the demo and tests</td></tr>
+        <tr><td>SMS and router settings</td><td class="warn">Not tried on a real router</td></tr>
+        <tr><td>Windows, Ubuntu</td><td class="good">Builds, tests pass</td></tr>
+        <tr><td>macOS</td><td class="warn">Not tried</td></tr>
       </tbody>
     </table></div>
-    <p>Modem şifresi yalnızca program açıkken bellekte durur, diske yazılmaz. Hangi komutun doğrulandığı <a href="https://github.com/hasanerman/zte/blob/main/docs/yetenekler.md">yetenek haritasında</a>.</p>
+    <p>The router password stays in memory while the program runs and is never written to disk. The <a href="https://github.com/hasanerman/zte/blob/main/docs/capabilities.md">capability map</a> lists which commands are verified.</p>
   </section>
 </main>
 
-<footer>Kişisel proje. ZTE ya da Turkcell ile bağlantısı yok.</footer>
+<footer>A personal project, not affiliated with ZTE or Turkcell.</footer>
 </body>
 </html>

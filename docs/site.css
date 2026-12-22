@@ -37,7 +37,7 @@ article p + p { margin-top: 10px; }
 .phone img { max-width: 300px; }
 .warn { color: var(--warn); } .good { color: var(--good); }
 
-#kurulum p, #durum p { max-width: 68ch; margin-top: 14px; }
+#install p, #status p { max-width: 68ch; margin-top: 14px; }
 code { font: .9em ui-monospace, Consolas, monospace; }
 p code { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
 pre { background: var(--side); color: #e8ebef; border-radius: 8px; padding: 16px 18px; margin-top: 12px; overflow-x: auto; max-width: 760px; }
