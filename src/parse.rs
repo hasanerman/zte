@@ -1,7 +1,7 @@
 use std::str::FromStr;
 
 use serde_json::Value;
-use shared::{Carrier, Device, Link, Signal, Usage};
+use shared::{Carrier, Device, Link, Message, Signal, Usage};
 
 use crate::router::{Fields, text};
 
@@ -67,13 +67,54 @@ pub fn usage(fields: &Fields) -> Option<Usage> {
     })
 }
 
-pub fn open_bands(fields: &Fields) -> Vec<u16> {
+pub fn band_mask(fields: &Fields) -> u64 {
     let mask = text(fields, "lte_band_lock").trim_start_matches("0x");
-    let mask = u64::from_str_radix(mask, 16).unwrap_or(0);
+    u64::from_str_radix(mask, 16).unwrap_or(0)
+}
+
+pub fn bands(mask: u64) -> Vec<u16> {
     (0..64)
         .filter(|bit| mask >> bit & 1 == 1)
         .map(|bit| bit + 1)
         .collect()
+}
+
+pub fn open_bands(fields: &Fields) -> Vec<u16> {
+    bands(band_mask(fields))
+}
+
+fn sms_text(hex: &str) -> Option<String> {
+    let units: Option<Vec<u16>> = hex
+        .as_bytes()
+        .chunks(4)
+        .map(|unit| u16::from_str_radix(std::str::from_utf8(unit).ok()?, 16).ok())
+        .collect();
+    Some(String::from_utf16_lossy(&units?).replace('\r', ""))
+}
+
+// tarih yy,aa,gg,ss,dd,sn,+dilim
+fn sms_time(date: &str) -> String {
+    match date.split(',').collect::<Vec<_>>()[..] {
+        [year, month, day, hour, minute, ..] => {
+            format!("{day:0>2}.{month:0>2}.20{year:0>2} {hour:0>2}:{minute:0>2}")
+        }
+        _ => String::new(),
+    }
+}
+
+pub fn messages(fields: &Fields) -> Option<Vec<Message>> {
+    let items = fields.get("messages")?.as_array()?;
+    let received = items.iter().filter_map(Value::as_object).filter(|item| {
+        // 0 okunmuş, 1 yeni, gerisi giden ve taslak
+        matches!(text(item, "tag"), "0" | "1")
+    });
+    let read = |item: &Fields| Message {
+        number: text(item, "number").into(),
+        time: sms_time(text(item, "date")),
+        unread: text(item, "tag") == "1",
+        text: sms_text(text(item, "content")),
+    };
+    Some(received.map(read).collect())
 }
 
 pub fn devices(fields: &Fields, name: &str, cable: bool) -> Vec<Device> {
@@ -113,6 +154,24 @@ mod tests {
 
     fn recorded() -> Fields {
         fields(serde_json::from_str(include_str!("../tests/canli.json")).unwrap())
+    }
+
+    #[test]
+    fn messages_are_decoded() {
+        let list = json!({"messages": [
+            {"id": "2", "number": "TURKCELL", "content": "0130006C006BD83DDE00", "tag": "1", "date": "26,12,22,9,5,1,+12"},
+            {"id": "1", "number": "1", "content": "zz", "tag": "0", "date": ""},
+            {"id": "0", "number": "2", "content": "0041", "tag": "2", "date": ""}
+        ]});
+        let found = messages(&fields(list)).unwrap();
+        assert_eq!(found.len(), 2);
+        assert_eq!(found[0].text.as_deref(), Some("İlk😀"));
+        assert_eq!(
+            (found[0].time.as_str(), found[0].unread),
+            ("22.12.2026 09:05", true)
+        );
+        assert_eq!(found[1].text, None);
+        assert!(messages(&Fields::new()).is_none());
     }
 
     #[test]
