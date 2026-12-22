@@ -11,13 +11,13 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde::Deserialize;
-use shared::{Login, Measure, Remove, Rename, Settings, Snapshot, Unlock};
-use tokio::sync::watch;
+use shared::{Change, ChangeError, Login, Measure, Remove, Rename, Settings, Snapshot, Unlock};
+use tokio::sync::{oneshot, watch};
 use tokio_stream::StreamExt;
 use tokio_stream::wrappers::WatchStream;
 
 use crate::access::{Access, Visitor};
-use crate::monitor::{Command, now};
+use crate::monitor::{Answer, Command, now};
 use crate::store::Store;
 use crate::{notify, report};
 
@@ -28,6 +28,16 @@ const SCRIPT: &str = include_str!(concat!(env!("OUT_DIR"), "/ui/ui.js"));
 const WASM: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/ui/ui_bg.wasm"));
 const POLICY: &str = "default-src 'self'; img-src 'self' data:; script-src 'self' 'wasm-unsafe-eval'; \
     style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'";
+// ağda açık gitmesin, sadece bu bilgisayardan
+const OWNER_ONLY: &[&str] = &[
+    "/api/login",
+    "/api/change",
+    "/api/keep",
+    "/api/revert",
+    "/api/undo",
+    "/api/restart",
+    "/api/messages",
+];
 const MAX_MINUTES: i64 = 90 * 1440;
 
 #[derive(Clone)]
@@ -86,6 +96,12 @@ pub fn routes(app: App) -> Router {
         .route("/api/speed", post(speed))
         .route("/api/settings", post(settings))
         .route("/api/notify", post(try_notice))
+        .route("/api/change", post(change))
+        .route("/api/keep", post(|app| ask(app, Command::Keep)))
+        .route("/api/revert", post(|app| ask(app, Command::Revert)))
+        .route("/api/undo", post(|app| ask(app, Command::Undo)))
+        .route("/api/restart", post(|app| ask(app, Command::Restart)))
+        .route("/api/messages", get(|app| ask(app, Command::Messages)))
         .route("/api/report", get(diagnostics))
         .layer(from_fn_with_state(app.clone(), guard))
         .with_state(app)
@@ -95,6 +111,17 @@ fn is_open(path: &str) -> bool {
     !path.starts_with("/api/") || path == "/api/unlock"
 }
 
+fn refusal(visitor: Visitor, path: &str, unlocked: bool) -> Option<StatusCode> {
+    match visitor {
+        Visitor::Stranger => Some(StatusCode::FORBIDDEN),
+        Visitor::Owner => None,
+        Visitor::Guest if is_open(path) => None,
+        Visitor::Guest if !unlocked => Some(StatusCode::UNAUTHORIZED),
+        Visitor::Guest if OWNER_ONLY.contains(&path) => Some(StatusCode::FORBIDDEN),
+        Visitor::Guest => None,
+    }
+}
+
 async fn guard(
     State(app): State<App>,
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
@@ -102,16 +129,9 @@ async fn guard(
     next: Next,
 ) -> Response {
     let path = request.uri().path();
-    let refused = match app.access.visitor(peer.ip(), request.headers(), request.method()) {
-        Visitor::Stranger => Some(StatusCode::FORBIDDEN),
-        Visitor::Owner => None,
-        Visitor::Guest if is_open(path) => None,
-        Visitor::Guest if !app.access.is_unlocked(request.headers()) => Some(StatusCode::UNAUTHORIZED),
-        // modem şifresi ağda açık gitmesin
-        Visitor::Guest if path == "/api/login" => Some(StatusCode::FORBIDDEN),
-        Visitor::Guest => None,
-    };
-    if let Some(status) = refused {
+    let visitor = app.access.visitor(peer.ip(), request.headers(), request.method());
+    let unlocked = app.access.is_unlocked(request.headers());
+    if let Some(status) = refusal(visitor, path, unlocked) {
         return status.into_response();
     }
     let mut response = next.run(request).await;
@@ -167,6 +187,27 @@ fn send(app: &App, command: Command) -> StatusCode {
         Ok(()) => StatusCode::ACCEPTED,
         Err(_) => StatusCode::SERVICE_UNAVAILABLE,
     }
+}
+
+async fn ask<T>(
+    State(app): State<App>,
+    command: impl FnOnce(Answer<T>) -> Command,
+) -> Result<Json<Result<T, ChangeError>>, StatusCode> {
+    let (reply, answer) = oneshot::channel();
+    app.commands
+        .send(command(reply))
+        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+    answer
+        .await
+        .map(Json)
+        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)
+}
+
+async fn change(
+    app: State<App>,
+    Json(change): Json<Change>,
+) -> Result<Json<Result<(), ChangeError>>, StatusCode> {
+    ask(app, |reply| Command::Change { change, reply }).await
 }
 
 async fn login(State(app): State<App>, Json(form): Json<Login>) -> StatusCode {
@@ -289,4 +330,22 @@ async fn diagnostics(State(app): State<App>) -> Result<impl IntoResponse, Failur
         ),
     ];
     Ok((headers, body))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn phones_cannot_write_to_the_router() {
+        for path in OWNER_ONLY {
+            assert_eq!(refusal(Visitor::Guest, path, true), Some(StatusCode::FORBIDDEN));
+            assert_eq!(
+                refusal(Visitor::Guest, path, false),
+                Some(StatusCode::UNAUTHORIZED)
+            );
+            assert_eq!(refusal(Visitor::Owner, path, false), None);
+        }
+        assert_eq!(refusal(Visitor::Guest, "/api/live", true), None);
+    }
 }
