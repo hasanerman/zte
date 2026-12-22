@@ -8,6 +8,8 @@ fn event(event: Event) -> Value {
     let kind = match event.kind {
         EventKind::CellChanged { .. } => json!("CellChanged"),
         EventKind::NewDevice { .. } => json!("NewDevice"),
+        EventKind::Applied { change } if change.is_wifi() => json!("WifiApplied"),
+        EventKind::Reverted { change } if change.is_wifi() => json!("WifiReverted"),
         other => json!(other),
     };
     json!({"time": event.time, "kind": kind})
@@ -20,6 +22,7 @@ fn notice(notice: &Notice) -> &'static str {
         Notice::Locked(_) => "Locked",
         Notice::Busy => "Busy",
         Notice::SessionClosed => "SessionClosed",
+        Notice::Restarting => "Restarting",
         Notice::Router(_) => "Router",
     }
 }
@@ -77,6 +80,14 @@ mod tests {
     fn identifiers_never_reach_the_report() {
         let store = Store::memory().unwrap();
         for kind in [
+            EventKind::Applied {
+                change: shared::Change::Wifi {
+                    chip: 0,
+                    name: "gizli-ad".into(),
+                    hidden: false,
+                    password: None,
+                },
+            },
             EventKind::NewDevice {
                 name: "gizli-ad".into(),
             },
