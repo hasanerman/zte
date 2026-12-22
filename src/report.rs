@@ -27,7 +27,7 @@ fn notice(notice: &Notice) -> &'static str {
     }
 }
 
-// hücre, pci, ip, mac ve cihaz adları rapora girmez
+// no cell, pci, ip, mac or device names in the report
 pub fn build(store: &Store, live: &Snapshot) -> Result<String, String> {
     let now = now();
     let day = now - 86_400;
@@ -83,13 +83,13 @@ mod tests {
             EventKind::Applied {
                 change: shared::Change::Wifi {
                     chip: 0,
-                    name: "gizli-ad".into(),
+                    name: "secret-name".into(),
                     hidden: false,
                     password: None,
                 },
             },
             EventKind::NewDevice {
-                name: "gizli-ad".into(),
+                name: "secret-name".into(),
             },
             EventKind::CellChanged {
                 from: Some(4711),
@@ -112,18 +112,18 @@ mod tests {
             }),
             devices: Some(vec![Device {
                 mac: "02:00:00:00:00:01".into(),
-                name: "gizli-ad".into(),
+                name: "secret-name".into(),
                 ip: "192.168.1.9".into(),
                 link: Link::Cable,
                 seconds: None,
                 new: true,
             }]),
-            notice: Some(Notice::Router("192.168.1.1 yok".into())),
+            notice: Some(Notice::Router("192.168.1.1 down".into())),
             lan: Some("192.168.1.2".into()),
             ..Default::default()
         };
         let report = build(&store, &live).unwrap();
-        for secret in ["gizli-ad", "471", "7654321", "02:00", "192.168"] {
+        for secret in ["secret-name", "471", "7654321", "02:00", "192.168"] {
             assert!(!report.contains(secret), "{secret}");
         }
         assert!(report.contains("NewDevice"));
