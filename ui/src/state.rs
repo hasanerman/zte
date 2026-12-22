@@ -13,6 +13,8 @@ pub enum Page {
     Speed,
     History,
     Devices,
+    Sms,
+    Modem,
     Settings,
 }
 
